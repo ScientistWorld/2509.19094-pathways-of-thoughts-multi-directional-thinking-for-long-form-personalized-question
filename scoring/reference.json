@@ -1,0 +1,113 @@
+{
+  "experiments": {
+    "lampqa_gemini_main": {
+      "description": "Main LaMP-QA benchmark comparison from Table 1 using Gemini 1.5 Pro as the backbone LLM. Scores are normalized personalized-aspect coverage, averaged by domain and macro-averaged across domains.",
+      "weight": 1.0,
+      "primary_metric": "average_score",
+      "metrics": {
+        "average_score": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "arts_entertainment_score": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "lifestyle_personal_development_score": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "society_culture_score": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "response_candidates": {
+          "higher_is_better": false,
+          "coefficient": -0.2
+        }
+      },
+      "results": {
+        "no_personalization": {
+          "type": "baseline",
+          "average_score": 0.2533,
+          "arts_entertainment_score": 0.1741,
+          "lifestyle_personal_development_score": 0.2863,
+          "society_culture_score": 0.2996,
+          "response_candidates": 1
+        },
+        "in_context_personalization": {
+          "type": "baseline",
+          "average_score": 0.2742,
+          "arts_entertainment_score": 0.1722,
+          "lifestyle_personal_development_score": 0.3022,
+          "society_culture_score": 0.3482,
+          "response_candidates": 1
+        },
+        "in_context_personalization_cot": {
+          "type": "baseline",
+          "average_score": 0.3403,
+          "arts_entertainment_score": 0.2119,
+          "lifestyle_personal_development_score": 0.3862,
+          "society_culture_score": 0.423,
+          "response_candidates": 1
+        },
+        "pot_n1_t8": {
+          "type": "proposed",
+          "average_score": 0.3651,
+          "arts_entertainment_score": 0.2499,
+          "lifestyle_personal_development_score": 0.3966,
+          "society_culture_score": 0.449,
+          "response_candidates": 1
+        },
+        "in_context_personalization_best_of_32": {
+          "type": "baseline",
+          "average_score": 0.3434,
+          "arts_entertainment_score": 0.2248,
+          "lifestyle_personal_development_score": 0.3753,
+          "society_culture_score": 0.4303,
+          "response_candidates": 32
+        },
+        "in_context_personalization_cot_best_of_32": {
+          "type": "baseline",
+          "average_score": 0.3925,
+          "arts_entertainment_score": 0.2607,
+          "lifestyle_personal_development_score": 0.438,
+          "society_culture_score": 0.4789,
+          "response_candidates": 32
+        },
+        "in_context_personalization_mix_of_32": {
+          "type": "baseline",
+          "average_score": 0.35,
+          "arts_entertainment_score": 0.231,
+          "lifestyle_personal_development_score": 0.3781,
+          "society_culture_score": 0.4411,
+          "response_candidates": 32
+        },
+        "in_context_personalization_cot_mix_of_32": {
+          "type": "baseline",
+          "average_score": 0.4007,
+          "arts_entertainment_score": 0.2689,
+          "lifestyle_personal_development_score": 0.4443,
+          "society_culture_score": 0.4891,
+          "response_candidates": 32
+        },
+        "tree_of_thoughts_k32_b2": {
+          "type": "baseline",
+          "average_score": 0.3592,
+          "arts_entertainment_score": 0.2054,
+          "lifestyle_personal_development_score": 0.4178,
+          "society_culture_score": 0.4546,
+          "response_candidates": 32
+        },
+        "pot_n16_t8": {
+          "type": "proposed",
+          "average_score": 0.444,
+          "arts_entertainment_score": 0.2999,
+          "lifestyle_personal_development_score": 0.496,
+          "society_culture_score": 0.5362,
+          "response_candidates": 16
+        }
+      }
+    }
+  }
+}

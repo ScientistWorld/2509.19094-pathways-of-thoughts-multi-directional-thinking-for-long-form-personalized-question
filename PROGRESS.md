@@ -2,36 +2,27 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Workspace validation passes after adding paper-grounded scoring metadata.
+- `scoring/reference.json` now records the paper's main LaMP-QA Table 1 results for Gemini 1.5 Pro.
+- `scripts/download.sh` is portable and no longer references machine-local cache paths.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No reproduced scores exist yet. The current workspace has no method implementation or generated answer artifacts.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Implement Pathways of Thoughts in `method/`: MDP-style action selection, state updates, multiple pathways, important-aspect extraction, and response aggregation.
+- Implement at least one baseline from the paper in `baseline/`.
+- Add evaluation code in `eval/` that scores generated answer artifacts independently of `method/`.
+- Acquire or construct a valid LaMP-QA-compatible evaluation dataset and document any resource substitutions.
+- Run the method and baseline through `scripts/evaluate.sh` to create real `scoring/scores.json`.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- Prior workspace contents were largely placeholders: briefing files, scoring docs, and method/eval/baseline directories did not contain a reproduction.
+- The immediate validation failure was `scoring/reference.json not found`; this has been fixed.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- None yet. No reproduction has been run.
