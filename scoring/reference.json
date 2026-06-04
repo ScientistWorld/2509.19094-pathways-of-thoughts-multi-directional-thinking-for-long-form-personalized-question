@@ -7,27 +7,43 @@
       "metrics": {
         "average_score": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Macro-average normalized personalized aspect coverage across the three LaMP-QA domains."
         },
         "arts_entertainment_score": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.45,
+          "description": "Normalized personalized aspect coverage for the Art and Entertainment domain."
         },
         "lifestyle_personal_development_score": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.45,
+          "description": "Normalized personalized aspect coverage for the Lifestyle and Personal Development domain."
         },
         "society_culture_score": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.45,
+          "description": "Normalized personalized aspect coverage for the Society and Culture domain."
+        },
+        "worst_domain_score": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Lowest domain-level aspect coverage, rewarding methods that generalize across domains instead of overfitting one slice."
         },
         "response_candidates": {
           "higher_is_better": false,
-          "coefficient": -0.2
+          "coefficient": -0.2,
+          "description": "Average number of final-response candidates generated per example; lower values preserve the paper's test-time compute constraint."
         },
         "llm_calls": {
           "higher_is_better": false,
-          "coefficient": -0.1
+          "coefficient": -0.1,
+          "description": "Average number of LLM calls reported per example when available, used as a machine-independent inference cost proxy."
+        },
+        "answer_tokens": {
+          "higher_is_better": false,
+          "coefficient": -0.05,
+          "description": "Average non-stopword answer token count, lightly penalizing verbose generic answers that inflate semantic overlap without better personalization."
         }
       },
       "results": {

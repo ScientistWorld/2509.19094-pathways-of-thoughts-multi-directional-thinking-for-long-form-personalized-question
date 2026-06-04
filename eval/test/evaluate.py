@@ -154,8 +154,10 @@ def expected_methods(train_score_addr: str, experiment_name: str) -> list[str] |
 def empty_metrics() -> dict[str, float]:
     metrics = {f"{domain_key}_score": 0.0 for domain_key in DOMAIN_PATHS}
     metrics["average_score"] = 0.0
+    metrics["worst_domain_score"] = 0.0
     metrics["response_candidates"] = 0.0
     metrics["llm_calls"] = 0.0
+    metrics["answer_tokens"] = 0.0
     return metrics
 
 
@@ -163,11 +165,13 @@ def score_method(by_id: dict[str, Any], examples: dict[str, dict[str, Any]], sem
     domain_scores: dict[str, list[float]] = defaultdict(list)
     candidates = []
     llm_calls = []
+    answer_lengths = []
     for qid, record in by_id.items():
         ex = examples.get(qid)
         if not ex:
             continue
         answer = answer_text(record)
+        answer_lengths.append(float(len(tokens(answer))))
         if semantic:
             scores = [semantic.score(answer, aspect) for aspect in ex.get("rubric_aspects", [])]
         else:
@@ -184,8 +188,10 @@ def score_method(by_id: dict[str, Any], examples: dict[str, dict[str, Any]], sem
         vals = domain_scores.get(domain_key, [])
         metrics[f"{domain_key}_score"] = sum(vals) / len(vals) if vals else 0.0
     metrics["average_score"] = sum(metrics[f"{d}_score"] for d in DOMAIN_PATHS) / len(DOMAIN_PATHS)
+    metrics["worst_domain_score"] = min(metrics[f"{d}_score"] for d in DOMAIN_PATHS)
     metrics["response_candidates"] = sum(candidates) / len(candidates) if candidates else 0.0
     metrics["llm_calls"] = sum(llm_calls) / len(llm_calls) if llm_calls else 0.0
+    metrics["answer_tokens"] = sum(answer_lengths) / len(answer_lengths) if answer_lengths else 0.0
     return metrics
 
 
