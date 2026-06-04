@@ -1,9 +1,5 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Improvements: added worst-domain balance and answer-length anti-verbosity metrics to train/test split evaluators; completed metric descriptions in reference.json. Notes: split is still noisy at PER_DOMAIN=2; runner should increase slice size if compute permits."
+notes: "Run evaluate_train.sh and evaluate_test.sh with the semantic scorer on existing outputs; populate split scores for train/test judgment."
