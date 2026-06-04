@@ -13,8 +13,9 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export PER_DOMAIN="${PER_DOMAIN:-1}"
+export PATHWAYS="${PATHWAYS:-2}"
+export MAX_STEPS="${MAX_STEPS:-5}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-192}"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/reproduce.sh

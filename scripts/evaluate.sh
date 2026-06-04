@@ -26,5 +26,18 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+PER_DOMAIN="${PER_DOMAIN:-1}"
+
+mapfile -t OUTPUTS < <(find outputs -maxdepth 1 -type f -name '*.json' | sort)
+if [ "${#OUTPUTS[@]}" -eq 0 ]; then
+  echo "No output artifacts found in outputs/*.json" >&2
+  exit 1
+fi
+
+python -m eval.aspect_coverage \
+  --dataset-root data/downloads/LaMP-QA \
+  --split validation \
+  --per-domain "$PER_DOMAIN" \
+  --profile-items 10 \
+  --outputs "${OUTPUTS[@]}" \
+  --score-addr scoring/scores.json

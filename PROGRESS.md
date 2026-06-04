@@ -5,24 +5,29 @@
 - Workspace validation passes after adding paper-grounded scoring metadata.
 - `scoring/reference.json` now records the paper's main LaMP-QA Table 1 results for Gemini 1.5 Pro.
 - `scripts/download.sh` is portable and no longer references machine-local cache paths.
+- `method/pot.py` implements the paper's PoT procedure: MDP-style action selection, action execution, state concatenation, multiple pathways, important-aspect extraction, and Mixture-of-N aggregation.
+- `baseline/cot_baseline.py` implements the paper's in-context personalization with CoT baseline.
+- `eval/aspect_coverage.py` independently scores generated artifacts without importing `method/`.
+- A lightweight fake-output evaluator sanity check produced a valid `scoring/scores.json` shape.
 
 ## Results
 
-- No reproduced scores exist yet. The current workspace has no method implementation or generated answer artifacts.
+- No real reproduced scores exist yet. A GPU smoke job is being submitted to generate baseline and PoT artifacts on one LaMP-QA validation example per domain.
 
 ## Remaining
 
-- Implement Pathways of Thoughts in `method/`: MDP-style action selection, state updates, multiple pathways, important-aspect extraction, and response aggregation.
-- Implement at least one baseline from the paper in `baseline/`.
-- Add evaluation code in `eval/` that scores generated answer artifacts independently of `method/`.
-- Acquire or construct a valid LaMP-QA-compatible evaluation dataset and document any resource substitutions.
-- Run the method and baseline through `scripts/evaluate.sh` to create real `scoring/scores.json`.
+- Wait for the GPU smoke job and inspect the generated `scoring/scores.json`.
+- If the method runs but performs poorly, adjust prompting, parsing, or subset size and resubmit.
+- If the smoke job succeeds, scale toward `N=4` or more examples per domain to support the core claim.
 
 ## Issues
 
 - Prior workspace contents were largely placeholders: briefing files, scoring docs, and method/eval/baseline directories did not contain a reproduction.
 - The immediate validation failure was `scoring/reference.json not found`; this has been fixed.
+- The exact Gemini generator/evaluator used by the paper is not available without paid APIs, so this environment uses a local open-weight backbone and deterministic local evaluator.
 
 ## Deviations from Paper
 
-- None yet. No reproduction has been run.
+- Backbone substitution: the paper used Gemini 1.5 Pro; this workspace uses local Qwen2.5-1.5B-Instruct so compute jobs can run offline and without paid APIs.
+- Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with deterministic rubric-token overlap.
+- Scale: the first submitted job uses `N=2,T=5` and one validation example per domain as a smoke test. The full paper setting is `N=16,T=8`.

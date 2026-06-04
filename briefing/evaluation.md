@@ -1,15 +1,13 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
 ## Metrics
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+The paper scores answer coverage of personalized rubric aspects. Each aspect is assigned a score from 0 to 2, normalized by dividing by 2, and averaged across aspects. Domain-level scores and the macro average across domains are reported. This workspace also reports `response_candidates` and `llm_calls` so answer quality is not judged independently of test-time compute.
 
 ## Baselines and Targets
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+The paper's main reference is the Gemini 1.5 Pro LaMP-QA Table 1 comparison in `scoring/reference.json`. The local reproduction uses Qwen2.5-1.5B-Instruct on a small validation subset with an in-context personalization with CoT baseline.
 
 ## Evaluation Protocol
 
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+Generation code receives only the question and user profile. The evaluator reads artifacts from `outputs/*.json`, compares them to held-out rubric aspects in the validation data, and writes `scoring/scores.json`. `eval/` must not import from `method/`.

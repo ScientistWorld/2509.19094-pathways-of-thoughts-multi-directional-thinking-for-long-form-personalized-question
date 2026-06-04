@@ -17,4 +17,20 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+PER_DOMAIN="${PER_DOMAIN:-1}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-1.5B-Instruct}"
+METHOD_NAME="${METHOD_NAME:-in_context_personalization_cot_qwen}"
+OUTPUT_ADDR="${OUTPUT_ADDR:-outputs/${METHOD_NAME}.json}"
+
+python -m baseline.cot_baseline \
+  --dataset-root data/downloads/LaMP-QA \
+  --split validation \
+  --per-domain "$PER_DOMAIN" \
+  --profile-items 10 \
+  --model-dir "$MODEL_DIR" \
+  --max-new-tokens "$MAX_NEW_TOKENS" \
+  --method-name "$METHOD_NAME" \
+  --output "$OUTPUT_ADDR"
+
+bash scripts/evaluate.sh

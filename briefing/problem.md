@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Generate a long-form answer to a user's current question using the question and that user's prior question history as profile context. The answer should cover information needs and preferences implied by the profile and current question.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Many open-ended questions are underspecified without personal background, goals, and preferred framing. A good personalized QA system should produce answers that are useful for the specific user, not only generically correct.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system generates coherent answers that cover the user's expected personalized aspects across LaMP-QA domains. Evaluation-only fields such as narratives and rubric aspects must not be used during generation.

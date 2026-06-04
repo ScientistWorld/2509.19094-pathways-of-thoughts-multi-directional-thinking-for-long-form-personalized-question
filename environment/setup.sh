@@ -16,4 +16,10 @@
 
 set -e
 
-# uv pip install --system <packages>
+python -m pip install --upgrade pip uv
+uv pip install --system \
+  torch \
+  transformers \
+  accelerate \
+  safetensors \
+  huggingface_hub

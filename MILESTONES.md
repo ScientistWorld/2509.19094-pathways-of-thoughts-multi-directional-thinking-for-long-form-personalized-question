@@ -10,5 +10,12 @@
 - Fixed scoring documentation and removed a forbidden machine-local cache reference from `scripts/download.sh`.
 - Ran `python validate.py`; all checks passed.
 
+### [2026-06-04 07:05] - none
+- Implemented a faithful Pathways of Thoughts inference loop with action selection, state updates, multiple pathways, aspect extraction, and Mixture-of-N aggregation.
+- Added an in-context personalization with CoT baseline and independent LaMP-QA aspect-coverage evaluator.
+- Downloaded LaMP-QA validation splits and linked local Qwen2.5-1.5B-Instruct model cache for compute jobs.
+- Ran `python validate.py` and a lightweight evaluator sanity check successfully.
+- Submitting a GPU smoke job; milestone remains `none` until the job completes.
+
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped; next action is a compute submission.

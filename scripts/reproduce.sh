@@ -18,7 +18,9 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+PER_DOMAIN="${PER_DOMAIN:-1}"
+export PER_DOMAIN
+
+rm -f outputs/*.json scoring/scores.json
+bash scripts/baseline.sh
+PATHWAYS="${PATHWAYS:-2}" MAX_STEPS="${MAX_STEPS:-5}" bash scripts/method.sh

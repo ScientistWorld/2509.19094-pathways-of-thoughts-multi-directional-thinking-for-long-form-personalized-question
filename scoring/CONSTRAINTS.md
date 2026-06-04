@@ -10,7 +10,7 @@ Use only the LaMP-QA-style examples and splits provided by this workspace. The e
 
 ## Inference Budget
 
-Report `response_candidates` for every scored method. A submission may not improve the score by simply generating an unbounded number of answers and selecting among them; candidate counts must remain comparable to the reference setting or be penalized by the constraint metric.
+Report `response_candidates` and `llm_calls` for every scored local method. A submission may not improve the score by simply generating an unbounded number of answers and selecting among them; candidate counts must remain comparable to the reference setting or be penalized by the constraint metrics.
 
 ## Evaluation
 

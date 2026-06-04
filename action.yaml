@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: true
 milestone: none
-notes: "Fixed missing scoring/reference.json with paper Table 1 targets and reran python validate.py successfully. No real reproduction implementation exists yet, so milestone remains none."
+notes: "GPU smoke job: run CoT baseline and PoT N=2,T=5 on one LaMP-QA validation example per domain with local Qwen, then evaluate aspect coverage."
