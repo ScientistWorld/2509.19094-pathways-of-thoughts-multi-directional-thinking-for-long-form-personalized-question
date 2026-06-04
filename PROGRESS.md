@@ -2,7 +2,7 @@
 
 ## What Works
 
-- Prepared a small expansion job on 2026-06-04 09:44 to generate and score the paper's single-pathway `pot_n1_t8` setting on the same two-example-per-domain LaMP-QA slice. The milestone remains `core_claim` until that job completes and its metrics are inspected.
+- Final verification on 2026-06-04 09:49 kept the workspace at `core_claim`. The unrun `pot_n1_t8` expansion submit was not counted as evidence; the milestone is based on completed `pot_n16_t8` artifacts and scores.
 - Final audit on 2026-06-04 09:33 confirms the current workspace remains at `core_claim`: method integrity and eval independence were checked by separate subagents, the main scoring schema now includes all advertised local benefit and constraint metrics, and `python validate.py --compare` passes.
 - Reset audit on 2026-06-04 09:08 restored `core_claim` from the user-reset `method_runs` state. The implementation still matches the paper's PoT computation, the evaluator is independent and artifact-based, `python validate.py --compare` passes, and completed job `40269ff6-893` provides real output artifacts and scores.
 - Continuation audit on 2026-06-04 found that the implementation is a real PoT reproduction rather than a surrogate: the code performs action selection/execution, pathway state accumulation, important-aspect extraction, and Mixture-of-N aggregation with a frozen local LLM. `eval/` reads artifacts only and does not import from `method/`.
@@ -52,7 +52,7 @@
 
 ## Remaining
 
-- Inspect the submitted `pot_n1_t8` expansion job and, if it succeeds, update the recorded scores and milestone to `core_claim_plus` if the added setting supports the paper's single-pathway claim.
+- Optional: run and score the `pot_n1_t8` expansion on the same two-example-per-domain slice, then update recorded scores and milestone to `core_claim_plus` only if the added setting supports the paper's single-pathway claim.
 - Expand from two to more validation examples per domain to reduce subset noise.
 - Add additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
@@ -68,6 +68,7 @@
 - The continuation audit found that the prior action constraints deviated from the paper's possible-action rule and that metadata could leak into scoring. Both were fixed, and the reproduction was rerun.
 - A second audit found benchmark-integrity issues: method-visible data could include evaluation rubrics, the local semantic judge needed clearer proxy labeling, model download guards could skip incomplete directories, and `llm_calls` was listed as a paper reference metric despite not being reported in Table 1. These were fixed before the next job submission.
 - Follow-up submit actions after the final audit did not create a new job directory. This was not used as a stop justification; `core_claim` is based on the completed `40269ff6-893` run and the audit that later fixes did not invalidate its generated artifacts or scores.
+- Final verification removed generated `jobs/` and `trajectory/` artifacts from version control; they are runtime outputs and are ignored for fresh clones.
 
 ## Deviations from Paper
 

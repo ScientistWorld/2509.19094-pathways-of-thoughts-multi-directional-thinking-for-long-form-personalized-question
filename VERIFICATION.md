@@ -2,29 +2,28 @@
 
 ## Initial Assessment
 
-The workspace claimed `core_claim` and the claim was justified. The implementation runs the paper's actual inference-stage procedure rather than a surrogate, and the completed local run shows `pot_n16_t8` improving average aspect coverage over the implemented CoT personalization baseline. `python validate.py --compare` passed at the start of verification.
+The workspace claimed `core_claim`, and the claim is justified. The implementation contains the paper's inference-stage pathway procedure rather than a surrogate, the evaluator reads generated artifacts rather than importing `method/`, and the completed `pot_n16_t8` run improves average aspect coverage over the implemented CoT personalization baseline while reporting cost constraints.
+
+The final pass found `action.yaml` still prepared for an unrun `pot_n1_t8` expansion job. I did not treat that pending expansion as evidence; the milestone remains based on completed artifacts and scores already present in the workspace.
 
 ## Issues Found
 
-- Minor: `briefing/evaluation.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` contained more method-specific wording than is appropriate for from-scratch agents.
-- Minor: `scripts/evaluate.sh` and `scripts/reproduce.sh` defaulted to smaller settings than the scored core-claim run.
-- Minor: generated scheduler artifacts under `jobs/` and agent traces under `trajectory/` were tracked, even though they are runtime artifacts.
-- Cosmetic: root-level generated files and Python bytecode caches were present locally.
-- Environment note: `README.md` and `manifest.json` are read-only `/dev/null` bind mounts in this execution environment, so they cannot be restored in the worktree; they were marked skip-worktree locally to keep git operations functional.
+- Minor: generated scheduler artifacts under `jobs/` and agent traces under `trajectory/` were tracked in git even though they are runtime artifacts.
+- Minor: progress notes could be read as waiting on an expansion job that had not produced artifacts.
+- No critical scoring, method-separation, or portability issues were found.
 
 ## Fixes Applied
 
-- Generalized method-agnostic and method-safe documentation so from-scratch agents see the problem, evaluation, constraints, and direction without paper-specific implementation vocabulary.
-- Changed `scripts/evaluate.sh` to default to the reproduced two-examples-per-domain subset.
-- Changed `scripts/reproduce.sh` to default to the scored core-claim setting: `PER_DOMAIN=2`, `PATHWAYS=16`, and `MAX_STEPS=8`.
-- Added `jobs/` to `.gitignore` and removed tracked `jobs/` and `trajectory/` artifacts from version control.
-- Deleted local core dump and `__pycache__` artifacts.
-- Verified all explicit dataset URLs in `scripts/download.sh` return 200 after redirects, and verified both Hugging Face model repository targets by probing their `config.json` endpoints.
-- Re-ran `python validate.py --compare`; all checks pass.
+- Removed tracked `jobs/` and `trajectory/` artifacts from version control; `.gitignore` already excludes them for future runs.
+- Updated `MILESTONES.md` and `PROGRESS.md` to make clear that the unrun `pot_n1_t8` expansion is optional future work and not part of the current claim.
+- Verified that strict method-agnostic files do not leak the paper's algorithm, `eval/` and `data/` do not import `method/`, committed code does not reference `shared/`, and `scripts/download.sh` is self-contained.
+- Checked every explicit dataset URL in `scripts/download.sh` and probed both Hugging Face model repositories via `config.json`; all returned 200 after redirects.
+- Ran `scripts/evaluate.sh` on the current output artifacts with the dependency-free token scorer to verify the shell entry point, then restored the recorded semantic scores. The default semantic scorer requires `torch`, which is installed by `environment/setup.sh` inside the reproduction container but is not present in this login-node Python.
+- Re-ran shell syntax checks and `python validate.py --compare`; validation passes.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym in improve mode and from-scratch mode. The problem/evaluation documents are method-agnostic where required, `eval/` is independent of `method/`, scoring includes both benefit and constraint metrics, and train/test evaluator artifacts are wired to read generated outputs rather than rerun the method.
+The workspace is ready to serve as a research gym in both improve and from-scratch modes. The scored experiment rewards personalized aspect coverage while penalizing candidate count, LLM calls, domain collapse, and answer verbosity; it does not use wall-clock time or deviation from the paper as an optimization target.
 
 - Milestone: core_claim
 - Ready for gym use: yes

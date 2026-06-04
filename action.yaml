@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: core_claim
-notes: "Expansion job: generate and score the paper's single-pathway PoT setting (pot_n1_t8) on the existing two-example-per-domain LaMP-QA slice, then rerun main/train/test evaluators and validate.py --compare."
+notes: "Final verification passed: workspace is clean, scoring is reusable, and core_claim remains supported by completed PoT artifacts."

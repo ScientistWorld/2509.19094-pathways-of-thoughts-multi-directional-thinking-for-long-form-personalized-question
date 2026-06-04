@@ -4,10 +4,10 @@
 
 ## Progress Log
 
-### [2026-06-04 09:44] - core_claim
-- Verified the current workspace still passes `python validate.py --compare` and that the existing `pot_n16_t8` artifacts support `core_claim`.
-- Prepared a follow-up job for the paper's `pot_n1_t8` setting on the same two-example-per-domain LaMP-QA slice.
-- Keeping milestone at `core_claim` until the expansion job returns with real generated artifacts and scores.
+### [2026-06-04 09:49] - core_claim
+- Completed final verification and kept the milestone at `core_claim`.
+- Confirmed the unrun `pot_n1_t8` expansion submit was not used as evidence; the milestone rests on completed `pot_n16_t8` artifacts and scores.
+- Cleaned generated scheduler and trajectory artifacts out of version control, verified download URLs, and prepared the final `action: done` signal.
 
 ### [2026-06-04 09:39] - core_claim
 - Final verifier checked folder hygiene, download portability, method/problem separation, scoring coefficients, train/test evaluator wiring, and URL accessibility.
