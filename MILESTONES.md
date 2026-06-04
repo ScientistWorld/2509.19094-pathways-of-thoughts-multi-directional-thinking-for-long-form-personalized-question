@@ -45,4 +45,4 @@
 - This supports the paper's core claim that multi-pathway PoT improves personalized long-form QA quality over the in-context personalization baseline.
 
 ## Stop Justification
-- Core claim reached and the reusable environment is packaged with method, baseline, evaluation, download, and reproduction scripts.
+- Completed at milestone `core_claim`.
