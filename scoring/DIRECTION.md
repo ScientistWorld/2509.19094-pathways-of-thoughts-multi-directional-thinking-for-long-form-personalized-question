@@ -6,11 +6,11 @@ This benchmark concerns long-form personalized question answering. The goal is t
 
 ## Core Contribution
 
-The paper studies inference-stage personalization: improving answer quality by changing how a frozen language model reasons, samples candidate answers, and combines those candidates at test time. Future improvements should stay within this test-time reasoning and aggregation problem.
+The paper studies inference-stage personalization: improving answer quality by changing how a frozen language model uses profile context, spends test-time compute, and produces a final answer. Future improvements should stay within this frozen-model personalized QA setting.
 
 ## Approach Scope
 
-Scientists may modify prompts, candidate generation schedules, action policies, pathway selection, candidate aggregation, and other inference-time control logic. They may also improve parsing, robustness, and evaluation-compatible output formatting as long as the method remains a frozen-model personalized QA approach.
+Scientists may modify prompts, context selection, candidate generation schedules, answer selection or combination, and other inference-time control logic. They may also improve parsing, robustness, and evaluation-compatible output formatting as long as the method remains a frozen-model personalized QA approach.
 
 ## Out of Bounds
 

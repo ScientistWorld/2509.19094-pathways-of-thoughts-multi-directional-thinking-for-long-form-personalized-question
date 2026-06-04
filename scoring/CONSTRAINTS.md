@@ -2,7 +2,7 @@
 
 ## Model
 
-Use the packaged local backbone model or an explicitly documented same-scale local replacement. The paper's claim is about inference-time reasoning and aggregation, not about upgrading to a larger or proprietary model. Paid APIs and remote model calls are out of bounds for this gym.
+Use the packaged local backbone model or an explicitly documented same-scale local replacement. The benchmark is about improving frozen-model inference behavior, not about upgrading to a larger or proprietary model. Paid APIs and remote model calls are out of bounds for this gym.
 
 ## Data
 

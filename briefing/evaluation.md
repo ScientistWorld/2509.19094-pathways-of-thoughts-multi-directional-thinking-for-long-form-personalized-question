@@ -6,7 +6,7 @@ The paper scores answer coverage of personalized rubric aspects. Each aspect is 
 
 ## Baselines and Targets
 
-The paper's main reference is the Gemini 1.5 Pro LaMP-QA Table 1 comparison in `scoring/reference.json`. The local reproduction uses Qwen2.5-1.5B-Instruct on a small validation subset with an in-context personalization with CoT baseline. To approximate the paper's LLM judge offline, `eval/` uses a cached MiniLM sentence-transformer semantic scorer by default, with a token-overlap scorer retained as a fallback.
+The paper's main reference is the Gemini 1.5 Pro LaMP-QA Table 1 comparison in `scoring/reference.json`. Local scores may use a smaller offline generation setup, but every method is evaluated from the same answer-artifact format. To approximate the paper's LLM judge offline, `eval/` uses a cached MiniLM sentence-transformer semantic scorer by default, with a token-overlap scorer retained as a fallback.
 
 ## Evaluation Protocol
 

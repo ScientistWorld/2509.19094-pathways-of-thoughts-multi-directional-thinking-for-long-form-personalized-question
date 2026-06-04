@@ -27,7 +27,7 @@ cd /home/user
 
 mkdir -p scoring
 
-PER_DOMAIN="${PER_DOMAIN:-1}"
+PER_DOMAIN="${PER_DOMAIN:-2}"
 
 mapfile -t OUTPUTS < <(find outputs -maxdepth 1 -type f -name '*.json' | sort)
 if [ "${#OUTPUTS[@]}" -eq 0 ]; then

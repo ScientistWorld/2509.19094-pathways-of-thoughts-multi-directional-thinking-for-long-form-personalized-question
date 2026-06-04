@@ -18,7 +18,7 @@ set -e
 
 cd /home/user
 
-PER_DOMAIN="${PER_DOMAIN:-1}"
+PER_DOMAIN="${PER_DOMAIN:-2}"
 export PER_DOMAIN
 
 rm -f outputs/*.json scoring/scores.json
@@ -26,4 +26,4 @@ bash scripts/baseline.sh
 if [ "${RUN_SINGLE_PATH:-0}" = "1" ]; then
   PATHWAYS=1 MAX_STEPS=8 METHOD_NAME=pot_n1_t8 OUTPUT_ADDR=outputs/pot_n1_t8.json bash scripts/method.sh
 fi
-PATHWAYS="${PATHWAYS:-2}" MAX_STEPS="${MAX_STEPS:-5}" bash scripts/method.sh
+PATHWAYS="${PATHWAYS:-16}" MAX_STEPS="${MAX_STEPS:-8}" bash scripts/method.sh

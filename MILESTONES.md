@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-04 09:39] - core_claim
+- Final verifier checked folder hygiene, download portability, method/problem separation, scoring coefficients, train/test evaluator wiring, and URL accessibility.
+- Cleaned generated job and trajectory artifacts out of version control, tightened method-agnostic documentation, and aligned default reproduction/evaluation scripts with the scored core-claim setting.
+- Kept milestone at `core_claim`: the workspace is gym-ready, with the documented limitation that results use a local open-weight model and offline semantic judge on a small LaMP-QA validation subset.
+
 ### [2026-06-04 09:33] - core_claim
 - Ran a final integrity audit with two subagents: method code is recognizable PoT rather than a surrogate, and evaluation is artifact-based with no `eval/` imports from `method/`.
 - Fixed the remaining scoring-schema mismatch by adding `domain_score_range` and `answer_tokens` to the main evaluator output and current `scores.json`.
