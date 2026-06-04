@@ -14,8 +14,7 @@ set -e
 cd /home/user
 
 export PER_DOMAIN="${PER_DOMAIN:-2}"
-export PATHWAYS="${PATHWAYS:-16}"
-export MAX_STEPS="${MAX_STEPS:-8}"
-export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}"
+export SCORER="${SCORER:-semantic}"
 
-bash scripts/reproduce.sh
+bash scripts/evaluate.sh
+python validate.py --compare

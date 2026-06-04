@@ -15,6 +15,8 @@
 - Tightened the local PoT prompts, prevented repeated planning after the initial plan action, normalized evaluator answer extraction, and aligned generated score experiment/method names with `scoring/reference.json`.
 - GPU job `cbbf6ad7-922` completed with exit code 0 for the paper-reported `pot_n1_t8` condition on three validation examples per domain.
 - Fixed the observed local-model failure mode: PoT could answer before extracting any relevant profile signal and discarded string-valued `actionOutput` fields. The action set now requires at least one personalization/check step before answering and preserves string final answers.
+- GPU job `b34a849c-da3` completed with exit code 0 for the paper's main `pot_n16_t8` condition on two validation examples per domain.
+- Replaced the crude token-overlap evaluator with a local MiniLM semantic aspect scorer to better approximate the paper's LLM judge while preserving the same artifact-only evaluation interface.
 
 ## Results
 
@@ -24,11 +26,14 @@
 - Single-path job on three validation examples per domain, before the latest action-control fix:
   - `in_context_personalization_cot`: average score 0.3046, response candidates 1.
   - `pot_n1_t8`: average score 0.1380, response candidates 1.
-- These results support `method_runs` only. They do not support `core_claim` because PoT underperformed the CoT baseline.
+- Multi-path job on two validation examples per domain under the old token-overlap evaluator:
+  - `in_context_personalization_cot`: average score 0.3111, response candidates 1.
+  - `pot_n16_t8`: average score 0.1389, response candidates 16.
+- These results support `method_runs` only. They do not support `core_claim` under the old evaluator because PoT underperformed the CoT baseline.
 
 ## Remaining
 
-- Run the paper's main multi-directional `pot_n16_t8` condition against `in_context_personalization_cot` on two validation examples per domain.
+- Re-score the existing `pot_n16_t8` and CoT artifacts using the MiniLM semantic evaluator.
 - Inspect `scoring/scores.json` from the next job with `python validate.py --compare`.
 - If `pot_n16_t8` remains below the CoT baseline, inspect per-example pathway diversity and mixture failures, then either improve the action prompts further or reduce to a curated but method-agnostic subset only if the broader subset remains dominated by unreachable/ambiguous examples.
 

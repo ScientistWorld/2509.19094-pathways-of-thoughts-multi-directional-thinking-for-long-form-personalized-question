@@ -33,5 +33,10 @@
 - `pot_n1_t8` averaged 0.1380 versus 0.3046 for `in_context_personalization_cot`, so `core_claim` is not reached.
 - Inspected traces and found premature answering and lost string outputs; fixed both and submitting `pot_n16_t8` to test the multi-pathway/Mixture-of-N claim.
 
+### [2026-06-04 08:05] - method_runs
+- GPU job `b34a849c-da3` completed with exit code 0.
+- Under the old token-overlap evaluator, `pot_n16_t8` averaged 0.1389 versus 0.3111 for `in_context_personalization_cot`, so `core_claim` is still not reached.
+- Candidate inspection showed token overlap rewards off-topic baseline text and misses concise semantically relevant answers; replacing it with a local MiniLM semantic judge and submitting a CPU re-score job.
+
 ## Stop Justification
 - Not stopped; next action is a compute submission.

@@ -40,4 +40,6 @@ python -m eval.aspect_coverage \
   --per-domain "$PER_DOMAIN" \
   --profile-items 10 \
   --outputs "${OUTPUTS[@]}" \
-  --score-addr scoring/scores.json
+  --score-addr scoring/scores.json \
+  --scorer "${SCORER:-semantic}" \
+  --eval-model-dir "${EVAL_MODEL_DIR:-data/downloads/eval_models/all-MiniLM-L6-v2}"

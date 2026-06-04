@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 1
-test: false
+gpus: 0
+test: true
 milestone: method_runs
-notes: "Run the paper's main PoT N=16,T=8 multi-pathway condition and CoT baseline on two LaMP-QA validation examples per domain after fixing premature answering and string action outputs."
+notes: "Re-score the existing CoT and PoT N=16,T=8 artifacts with the new offline MiniLM semantic aspect evaluator, then validate scores against the paper-keyed schema."

@@ -44,6 +44,53 @@ def aspect_score(answer: str, aspect: dict[str, Any]) -> float:
     return 0.0
 
 
+class SemanticAspectScorer:
+    """Local approximation of the paper's LLM aspect judge.
+
+    The paper uses Gemini 1.5 Pro to judge whether a response covers each
+    held-out rubric aspect. Compute nodes cannot call paid APIs, so this scorer
+    uses a cached sentence-transformer backbone and maps semantic similarity to
+    the same normalized 0/0.5/1 scale.
+    """
+
+    def __init__(self, model_dir: str, device: str | None = None) -> None:
+        import torch
+        from transformers import AutoModel, AutoTokenizer
+
+        self.torch = torch
+        self.tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)
+        self.model = AutoModel.from_pretrained(model_dir, local_files_only=True)
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.model.to(self.device)
+        self.model.eval()
+
+    def encode(self, texts: list[str]):
+        batch = self.tokenizer(texts, padding=True, truncation=True, max_length=256, return_tensors="pt")
+        batch = {k: v.to(self.device) for k, v in batch.items()}
+        with self.torch.no_grad():
+            output = self.model(**batch)
+        token_embeddings = output.last_hidden_state
+        mask = batch["attention_mask"].unsqueeze(-1).expand(token_embeddings.size()).float()
+        pooled = (token_embeddings * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
+        return self.torch.nn.functional.normalize(pooled, p=2, dim=1)
+
+    def score(self, answer: str, aspect: dict[str, Any]) -> float:
+        rubric_text = " ".join(str(aspect.get(k, "")) for k in ("aspect", "evidence", "reason")).strip()
+        if not rubric_text or not answer.strip():
+            return 0.0
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", answer) if len(tokens(s)) >= 3]
+        if not sentences:
+            sentences = [answer.strip()]
+        embeddings = self.encode([rubric_text] + sentences[:12])
+        sims = (embeddings[0:1] @ embeddings[1:].T).squeeze(0)
+        best = float(sims.max().item())
+        if best >= 0.48:
+            return 1.0
+        if best >= 0.36:
+            return 0.5
+        return 0.0
+
+
 def answer_text(record: dict[str, Any]) -> str:
     """Extract only answer-bearing text from a generated artifact.
 
@@ -86,6 +133,7 @@ def load_outputs(paths: list[str]) -> dict[str, dict[str, Any]]:
 def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     examples = {ex["id"]: ex for ex in load_examples(args.dataset_root, args.split, args.per_domain, args.profile_items)}
     runs = load_outputs(args.outputs)
+    semantic = SemanticAspectScorer(args.eval_model_dir) if args.scorer == "semantic" else None
     results: dict[str, dict[str, float]] = {}
     for method, by_id in runs.items():
         domain_scores: dict[str, list[float]] = defaultdict(list)
@@ -95,7 +143,10 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             if not ex:
                 continue
             answer = answer_text(record)
-            scores = [aspect_score(answer, aspect) for aspect in ex.get("rubric_aspects", [])]
+            if semantic:
+                scores = [semantic.score(answer, aspect) for aspect in ex.get("rubric_aspects", [])]
+            else:
+                scores = [aspect_score(answer, aspect) for aspect in ex.get("rubric_aspects", [])]
             domain_scores[ex["domain"]].append(sum(scores) / len(scores) if scores else 0.0)
             candidates.append(float(record.get("response_candidates", 1)))
         metrics = {}
@@ -128,6 +179,8 @@ def main() -> None:
     parser.add_argument("--outputs", nargs="+", required=True)
     parser.add_argument("--score-addr", default="scoring/scores.json")
     parser.add_argument("--experiment-name", default="lampqa_gemini_main")
+    parser.add_argument("--scorer", choices=["semantic", "token"], default="semantic")
+    parser.add_argument("--eval-model-dir", default="data/downloads/eval_models/all-MiniLM-L6-v2")
     evaluate(parser.parse_args())
 
 
