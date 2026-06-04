@@ -17,7 +17,7 @@
           "lifestyle_personal_development_score": 0.625,
           "society_culture_score": 0.5,
           "average_score": 0.375,
-          "worst_domain_score": 0.0,
+          "domain_score_range": 0.625,
           "response_candidates": 1.0,
           "llm_calls": 1.0,
           "answer_tokens": 101.0
@@ -27,7 +27,7 @@
           "lifestyle_personal_development_score": 0.5,
           "society_culture_score": 0.7,
           "average_score": 0.39999999999999997,
-          "worst_domain_score": 0.0,
+          "domain_score_range": 0.7,
           "response_candidates": 16.0,
           "llm_calls": 121.66666666666667,
           "answer_tokens": 41.333333333333336
