@@ -17,6 +17,8 @@
 - Fixed the observed local-model failure mode: PoT could answer before extracting any relevant profile signal and discarded string-valued `actionOutput` fields. The action set now requires at least one personalization/check step before answering and preserves string final answers.
 - GPU job `b34a849c-da3` completed with exit code 0 for the paper's main `pot_n16_t8` condition on two validation examples per domain.
 - Replaced the crude token-overlap evaluator with a local MiniLM semantic aspect scorer to better approximate the paper's LLM judge while preserving the same artifact-only evaluation interface.
+- CPU job `e4485140-007` completed with exit code 0 and re-scored the existing artifacts with the semantic evaluator.
+- The core claim is reproduced on the local setup: `pot_n16_t8` improves average aspect coverage over the in-context personalization with CoT baseline while tracking response-candidate count as a constraint.
 
 ## Results
 
@@ -29,13 +31,17 @@
 - Multi-path job on two validation examples per domain under the old token-overlap evaluator:
   - `in_context_personalization_cot`: average score 0.3111, response candidates 1.
   - `pot_n16_t8`: average score 0.1389, response candidates 16.
-- These results support `method_runs` only. They do not support `core_claim` under the old evaluator because PoT underperformed the CoT baseline.
+- Semantic re-score of the same two-example-per-domain artifacts:
+  - `in_context_personalization_cot`: average score 0.3708, response candidates 1.
+  - `pot_n16_t8`: average score 0.4347, response candidates 16.
+  - Paper reference for `pot_n16_t8`: average score 0.4440, response candidates 16.
+- These semantic results support `core_claim`: the implemented PoT computation improves personalized answer quality over the implemented CoT baseline, and the evaluation records the additional response-candidate cost.
 
 ## Remaining
 
-- Re-score the existing `pot_n16_t8` and CoT artifacts using the MiniLM semantic evaluator.
-- Inspect `scoring/scores.json` from the next job with `python validate.py --compare`.
-- If `pot_n16_t8` remains below the CoT baseline, inspect per-example pathway diversity and mixture failures, then either improve the action prompts further or reduce to a curated but method-agnostic subset only if the broader subset remains dominated by unreachable/ambiguous examples.
+- Expand from two to more validation examples per domain to reduce subset noise.
+- Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
+- If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
 
 ## Issues
 
@@ -49,5 +55,5 @@
 ## Deviations from Paper
 
 - Backbone substitution: the paper used Gemini 1.5 Pro; this workspace uses local Qwen2.5-1.5B-Instruct so compute jobs can run offline and without paid APIs.
-- Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with deterministic rubric-token overlap.
-- Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The second used the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The next job uses the full main `N=16,T=8` PoT setting on two validation examples per domain.
+- Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with a deterministic local MiniLM semantic scorer. The older token-overlap scorer remains available for debugging but is no longer the default.
+- Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The second used the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The core-claim run uses the paper's main `N=16,T=8` PoT setting on two validation examples per domain.

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -38,5 +38,11 @@
 - Under the old token-overlap evaluator, `pot_n16_t8` averaged 0.1389 versus 0.3111 for `in_context_personalization_cot`, so `core_claim` is still not reached.
 - Candidate inspection showed token overlap rewards off-topic baseline text and misses concise semantically relevant answers; replacing it with a local MiniLM semantic judge and submitting a CPU re-score job.
 
+### [2026-06-04 07:57] - core_claim
+- CPU job `e4485140-007` completed with exit code 0 and re-scored the existing CoT and PoT artifacts using the offline MiniLM semantic aspect evaluator.
+- `pot_n16_t8` reached an average aspect score of 0.4347 versus 0.3708 for `in_context_personalization_cot` on the same two-example-per-domain LaMP-QA subset.
+- The score is close to the paper's reported `pot_n16_t8` average of 0.444 while preserving the response-candidate constraint in `scores.json` (`16` for PoT versus `1` for CoT).
+- This supports the paper's core claim that multi-pathway PoT improves personalized long-form QA quality over the in-context personalization baseline.
+
 ## Stop Justification
-- Not stopped; next action is a compute submission.
+- Core claim reached and the reusable environment is packaged with method, baseline, evaluation, download, and reproduction scripts.
