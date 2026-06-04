@@ -37,9 +37,9 @@ mkdir -p data/downloads/LaMP-QA/data/Society_and_Culture/validation
   https://huggingface.co/datasets/alireza7/LaMP-QA/resolve/main/data/Society_and_Culture/validation/validation.json
 
 mkdir -p data/downloads/models data/downloads/eval_models
-[ -e data/downloads/models/Qwen2.5-1.5B-Instruct ] || \
+[ -s data/downloads/models/Qwen2.5-1.5B-Instruct/config.json ] || \
   huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
   --local-dir data/downloads/models/Qwen2.5-1.5B-Instruct
-[ -e data/downloads/eval_models/all-MiniLM-L6-v2 ] || \
+[ -s data/downloads/eval_models/all-MiniLM-L6-v2/config.json ] || \
   huggingface-cli download sentence-transformers/all-MiniLM-L6-v2 \
   --local-dir data/downloads/eval_models/all-MiniLM-L6-v2

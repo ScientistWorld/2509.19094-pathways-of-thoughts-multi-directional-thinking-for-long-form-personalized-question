@@ -140,7 +140,16 @@ def load_outputs(paths: list[str]) -> dict[str, dict[str, Any]]:
 
 
 def evaluate(args: argparse.Namespace) -> dict[str, Any]:
-    examples = {ex["id"]: ex for ex in load_examples(args.dataset_root, args.split, args.per_domain, args.profile_items)}
+    examples = {
+        ex["id"]: ex
+        for ex in load_examples(
+            args.dataset_root,
+            args.split,
+            args.per_domain,
+            args.profile_items,
+            include_eval_labels=True,
+        )
+    }
     runs = load_outputs(args.outputs)
     semantic = SemanticAspectScorer(args.eval_model_dir) if args.scorer == "semantic" else None
     results: dict[str, dict[str, float]] = {}

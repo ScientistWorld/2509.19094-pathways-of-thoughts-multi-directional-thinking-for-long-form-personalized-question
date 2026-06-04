@@ -69,6 +69,7 @@ def run_pathway(llm: LocalLLM, question: str, profile_text: str, max_steps: int,
     answered = False
     personalized = False
     last_answer = ""
+    finalized_answer = ""
     steps = []
     for step in range(max_steps):
         actions = valid_actions(step, answered, personalized)
@@ -86,8 +87,13 @@ def run_pathway(llm: LocalLLM, question: str, profile_text: str, max_steps: int,
             last_answer = candidate
             answered = True
         steps.append({"step": step, "action": action, "raw": raw_text, "output": output})
-        state += f"\n\nAction selection and execution at step {step}:\n{raw_text}\n"
+        state += (
+            f"\n\nAction selection prompt at step {step}:\n{prompt}\n"
+            f"\nSelected action at step {step}: {action}\n"
+            f"Action output at step {step}:\n{json.dumps(output, ensure_ascii=False)}\n"
+        )
         if action == "finalize":
+            finalized_answer = candidate or raw_text
             break
     if not last_answer:
         answer_prompt = action_selection_prompt(state, ["answer", "finalize"])
@@ -96,7 +102,9 @@ def run_pathway(llm: LocalLLM, question: str, profile_text: str, max_steps: int,
         action, output = normalize_action(parsed, ["answer", "finalize"])
         last_answer = response_from_output(action, output, raw_text) or raw_text
         steps.append({"step": len(steps), "action": action, "raw": raw_text, "output": output})
-    return {"response": last_answer, "steps": steps}
+        if action == "finalize":
+            finalized_answer = last_answer
+    return {"response": finalized_answer or last_answer, "finalized": bool(finalized_answer), "steps": steps}
 
 
 def run(args: argparse.Namespace) -> None:
@@ -111,8 +119,6 @@ def run(args: argparse.Namespace) -> None:
         mixed_raw = llm.generate(mixture_prompt(ex["question"], aspect_raw, responses), temperature=0.1, max_new_tokens=args.max_new_tokens)
         mixed = extract_json(mixed_raw)
         final = mixed.get("personalizedAnswer") if isinstance(mixed, dict) else None
-        if isinstance(mixed, dict) and isinstance(mixed.get("importantAspects"), str) and final:
-            final = f"Important aspects considered: {mixed['importantAspects']}\n\n{final}"
         output[ex["id"]] = [{
             "output": final or mixed_raw,
             "domain": ex["domain"],

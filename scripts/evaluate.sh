@@ -8,10 +8,11 @@
 # Design it so that anyone following the same output format can run
 # this script to evaluate their results.
 #
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
+# OUTPUT CONTRACT: This script MUST write scoring/scores.json with the same
+# top-level structure as scoring/reference.json:
+#   {"experiments": {"lampqa_gemini_main": {"results": {"method": {"average_score": 0.1}}}}}
+# Experiment, method, and metric names should match scoring/reference.json
+# when they correspond to paper-reported settings.
 # This file is read by the system for automated comparison.
 #
 # Example usage:

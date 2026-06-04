@@ -3,6 +3,7 @@
 ## What Works
 
 - Workspace validation passes after adding paper-grounded scoring metadata.
+- Continued audit on 2026-06-04 tightened benchmark integrity: `data.load_examples` hides evaluation rubrics and narratives by default, model download guards now check real model files, state updates include the action prompt and normalized action output, and the next run will score both `pot_n1_t8` and `pot_n16_t8`.
 - `scoring/reference.json` now records the paper's main LaMP-QA Table 1 results for Gemini 1.5 Pro.
 - `scripts/download.sh` is portable and no longer references machine-local cache paths.
 - `method/pot.py` implements the paper's PoT procedure: MDP-style action selection, action execution, state concatenation, multiple pathways, important-aspect extraction, and Mixture-of-N aggregation.
@@ -45,6 +46,7 @@
 
 ## Remaining
 
+- Rerun the fixed implementation after the audit changes; until that job completes, the current conservative milestone remains `method_runs`.
 - Expand from two to more validation examples per domain to reduce subset noise.
 - Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
@@ -58,9 +60,11 @@
 - The first smoke subset was too small and noisy for a claim: the first arts example is ambiguous without its linked video, and the local Qwen model repeated planning steps before the transition policy was tightened.
 - The `pot_n1_t8` traces showed local Qwen often answered too early, skipped personalization, or answered an unrelated past profile question. This was fixed by constraining available actions before answering and strengthening current-question reminders.
 - The continuation audit found that the prior action constraints deviated from the paper's possible-action rule and that metadata could leak into scoring. Both were fixed, and the reproduction was rerun.
+- A second audit found benchmark-integrity issues: method-visible data could include evaluation rubrics, the local semantic judge needed clearer proxy labeling, model download guards could skip incomplete directories, and `llm_calls` was listed as a paper reference metric despite not being reported in Table 1. These were fixed before the next job submission.
 
 ## Deviations from Paper
 
 - Backbone substitution: the paper used Gemini 1.5 Pro; this workspace uses local Qwen2.5-1.5B-Instruct so compute jobs can run offline and without paid APIs.
 - Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with a deterministic local MiniLM semantic scorer. The older token-overlap scorer remains available for debugging but is no longer the default.
+- Prompt robustness: the local prompts include guardrails to keep the smaller offline model focused on the current question and valid JSON. These preserve the PoT action/state/aggregation procedure but are not verbatim Gemini prompts.
 - Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The second used the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The core-claim run uses the paper's main `N=16,T=8` PoT setting on two validation examples per domain.

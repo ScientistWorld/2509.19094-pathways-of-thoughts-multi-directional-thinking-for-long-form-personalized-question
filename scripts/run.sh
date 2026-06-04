@@ -18,6 +18,7 @@ export PATHWAYS="${PATHWAYS:-16}"
 export MAX_STEPS="${MAX_STEPS:-8}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}"
 export SCORER="${SCORER:-semantic}"
+export RUN_SINGLE_PATH="${RUN_SINGLE_PATH:-1}"
 
 bash scripts/reproduce.sh
 python validate.py --compare

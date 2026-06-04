@@ -24,6 +24,7 @@ def load_examples(
     split: str = "validation",
     per_domain: int | None = None,
     profile_items: int = 10,
+    include_eval_labels: bool = False,
 ) -> list[dict[str, Any]]:
     root = Path(dataset_root)
     examples: list[dict[str, Any]] = []
@@ -35,6 +36,9 @@ def load_examples(
             domain_examples = domain_examples[:per_domain]
         for item in domain_examples:
             trimmed = dict(item)
+            if not include_eval_labels:
+                trimmed.pop("rubric_aspects", None)
+                trimmed.pop("narrative", None)
             trimmed["domain"] = domain_key
             trimmed["profile"] = list(item.get("profile", []))[:profile_items]
             examples.append(trimmed)
