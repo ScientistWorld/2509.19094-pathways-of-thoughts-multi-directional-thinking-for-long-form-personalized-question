@@ -2,6 +2,8 @@
 
 ## What Works
 
+- Continuation audit on 2026-06-04 found that the implementation is a real PoT reproduction rather than a surrogate: the code performs action selection/execution, pathway state accumulation, important-aspect extraction, and Mixture-of-N aggregation with a frozen local LLM. `eval/` reads artifacts only and does not import from `method/`.
+- Restored `scoring/scores.json` from the real semantic scores reported by completed job `40269ff6-893`; a temporary token-scorer smoke check had overwritten it and did not support a milestone claim.
 - Workspace validation passes after adding paper-grounded scoring metadata.
 - Continued audit on 2026-06-04 tightened benchmark integrity: `data.load_examples` hides evaluation rubrics and narratives by default, model download guards now check real model files, state updates include the action prompt and normalized action output, and the next run will score both `pot_n1_t8` and `pot_n16_t8`.
 - `scoring/reference.json` now records the paper's main LaMP-QA Table 1 results for Gemini 1.5 Pro.
@@ -47,6 +49,7 @@
 ## Remaining
 
 - Rerun the fixed implementation after the audit changes; until that job completes, the current conservative milestone remains `method_runs`.
+- Confirm the fresh semantic rerun includes both the paper's `pot_n1_t8` and `pot_n16_t8` settings and still improves over the CoT baseline while reporting candidate and LLM-call constraints.
 - Expand from two to more validation examples per domain to reduce subset noise.
 - Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
