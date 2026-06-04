@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Packaging audit passed: download paths align with method/eval defaults, public URLs resolve, and no shared/ code references were found."
+notes: "Final audit passed: PoT method integrity and artifact-only evaluation verified, scoring schema aligned, and validate.py --compare passes at core_claim."

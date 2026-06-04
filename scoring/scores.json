@@ -7,16 +7,20 @@
           "lifestyle_personal_development_score": 0.5625,
           "society_culture_score": 0.5,
           "average_score": 0.3541666666666667,
+          "domain_score_range": 0.5625,
           "response_candidates": 1.0,
-          "llm_calls": 1.0
+          "llm_calls": 1.0,
+          "answer_tokens": 86.0
         },
         "pot_n16_t8": {
           "arts_entertainment_score": 0.1,
           "lifestyle_personal_development_score": 0.5416666666666667,
           "society_culture_score": 0.5375,
           "average_score": 0.39305555555555555,
+          "domain_score_range": 0.44166666666666665,
           "response_candidates": 16.0,
-          "llm_calls": 119.16666666666667
+          "llm_calls": 119.16666666666667,
+          "answer_tokens": 34.833333333333336
         }
       }
     }

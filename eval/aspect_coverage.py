@@ -174,8 +174,12 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             vals = domain_scores.get(domain_key, [])
             metrics[f"{domain_key}_score"] = sum(vals) / len(vals) if vals else 0.0
         metrics["average_score"] = sum(metrics[f"{d}_score"] for d in DOMAIN_PATHS) / len(DOMAIN_PATHS)
+        domain_values = [metrics[f"{d}_score"] for d in DOMAIN_PATHS]
+        metrics["domain_score_range"] = max(domain_values) - min(domain_values) if domain_values else 0.0
         metrics["response_candidates"] = sum(candidates) / len(candidates) if candidates else 0.0
         metrics["llm_calls"] = sum(llm_calls) / len(llm_calls) if llm_calls else 0.0
+        answer_lengths = [len(tokens(answer_text(record))) for record in by_id.values()]
+        metrics["answer_tokens"] = sum(answer_lengths) / len(answer_lengths) if answer_lengths else 0.0
         results[method] = metrics
     scores = {
         "experiments": {

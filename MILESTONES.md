@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-04 09:33] - core_claim
+- Ran a final integrity audit with two subagents: method code is recognizable PoT rather than a surrogate, and evaluation is artifact-based with no `eval/` imports from `method/`.
+- Fixed the remaining scoring-schema mismatch by adding `domain_score_range` and `answer_tokens` to the main evaluator output and current `scores.json`.
+- Re-ran `python validate.py --compare`; all scoring and structure checks pass, and `pot_n16_t8` remains above the CoT baseline on the local semantic aspect-coverage score.
+
 ### [2026-06-04 09:08] - core_claim
 - Continued from the user-reset `method_runs` state and audited the existing workspace before making changes.
 - Verified that `method/pot.py` implements the paper's actual PoT computation: MDP-style action selection, state concatenation, multiple pathways, important-aspect extraction, and Mixture-of-N aggregation.

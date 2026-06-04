@@ -2,6 +2,7 @@
 
 ## What Works
 
+- Final audit on 2026-06-04 09:33 confirms the current workspace remains at `core_claim`: method integrity and eval independence were checked by separate subagents, the main scoring schema now includes all advertised local benefit and constraint metrics, and `python validate.py --compare` passes.
 - Reset audit on 2026-06-04 09:08 restored `core_claim` from the user-reset `method_runs` state. The implementation still matches the paper's PoT computation, the evaluator is independent and artifact-based, `python validate.py --compare` passes, and completed job `40269ff6-893` provides real output artifacts and scores.
 - Continuation audit on 2026-06-04 found that the implementation is a real PoT reproduction rather than a surrogate: the code performs action selection/execution, pathway state accumulation, important-aspect extraction, and Mixture-of-N aggregation with a frozen local LLM. `eval/` reads artifacts only and does not import from `method/`.
 - Restored `scoring/scores.json` from the real semantic scores reported by completed job `40269ff6-893`; a temporary token-scorer smoke check had overwritten it and did not support a milestone claim.
@@ -43,8 +44,8 @@
   - `pot_n16_t8`: average score 0.4347, response candidates 16.
   - Paper reference for `pot_n16_t8`: average score 0.4440, response candidates 16.
 - Fixed-code rerun after the continuation audit (`40269ff6-893`, two validation examples per domain):
-  - `in_context_personalization_cot`: average score 0.3542, response candidates 1.0, LLM calls 1.0.
-  - `pot_n16_t8`: average score 0.3931, response candidates 16.0, LLM calls 119.17.
+  - `in_context_personalization_cot`: average score 0.3542, domain score range 0.5625, response candidates 1.0, LLM calls 1.0, answer tokens 86.0.
+  - `pot_n16_t8`: average score 0.3931, domain score range 0.4417, response candidates 16.0, LLM calls 119.17, answer tokens 34.83.
   - Paper reference for `pot_n16_t8`: average score 0.4440, response candidates 16.
 - The fixed-code semantic results support `core_claim`: the implemented PoT computation improves personalized answer quality over the implemented CoT baseline, and the evaluation records both candidate-count and LLM-call cost.
 
