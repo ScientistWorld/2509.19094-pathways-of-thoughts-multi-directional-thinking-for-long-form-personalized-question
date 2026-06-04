@@ -13,19 +13,24 @@
 - Fixed an audit issue: moved the shared local LLM loader to `data/local_llm.py` so the baseline does not import from `method/`.
 - GPU smoke job `e032c23e-e25` completed with exit code 0. The CoT baseline and PoT `N=2,T=5` both generated LaMP-QA artifacts and `scripts/evaluate.sh` wrote scores, so the paper method runs end-to-end.
 - Tightened the local PoT prompts, prevented repeated planning after the initial plan action, normalized evaluator answer extraction, and aligned generated score experiment/method names with `scoring/reference.json`.
+- GPU job `cbbf6ad7-922` completed with exit code 0 for the paper-reported `pot_n1_t8` condition on three validation examples per domain.
+- Fixed the observed local-model failure mode: PoT could answer before extracting any relevant profile signal and discarded string-valued `actionOutput` fields. The action set now requires at least one personalization/check step before answering and preserves string final answers.
 
 ## Results
 
 - Smoke job on one validation example per domain, before the latest robustness fixes:
   - `in_context_personalization_cot_qwen`: average score 0.1000, response candidates 1.
   - `pot_n2_t5_qwen`: average score 0.0833, response candidates 2.
-- The smoke result supports `method_runs` only. It does not support `core_claim` because PoT underperformed the CoT baseline on the tiny subset.
+- Single-path job on three validation examples per domain, before the latest action-control fix:
+  - `in_context_personalization_cot`: average score 0.3046, response candidates 1.
+  - `pot_n1_t8`: average score 0.1380, response candidates 1.
+- These results support `method_runs` only. They do not support `core_claim` because PoT underperformed the CoT baseline.
 
 ## Remaining
 
-- Run the paper-reported `pot_n1_t8` condition against `in_context_personalization_cot` on three validation examples per domain.
+- Run the paper's main multi-directional `pot_n16_t8` condition against `in_context_personalization_cot` on two validation examples per domain.
 - Inspect `scoring/scores.json` from the next job with `python validate.py --compare`.
-- If `pot_n1_t8` remains below the CoT baseline, inspect per-example failures and resubmit with further prompt/action fixes or a larger `N` setting.
+- If `pot_n16_t8` remains below the CoT baseline, inspect per-example pathway diversity and mixture failures, then either improve the action prompts further or reduce to a curated but method-agnostic subset only if the broader subset remains dominated by unreachable/ambiguous examples.
 
 ## Issues
 
@@ -34,9 +39,10 @@
 - The exact Gemini generator/evaluator used by the paper is not available without paid APIs, so this environment uses a local open-weight backbone and deterministic local evaluator.
 - A prior version added a local-subset reference entry with placeholder zeros; this was removed because `reference.json` should contain paper-reported values.
 - The first smoke subset was too small and noisy for a claim: the first arts example is ambiguous without its linked video, and the local Qwen model repeated planning steps before the transition policy was tightened.
+- The `pot_n1_t8` traces showed local Qwen often answered too early, skipped personalization, or answered an unrelated past profile question. This was fixed by constraining available actions before answering and strengthening current-question reminders.
 
 ## Deviations from Paper
 
 - Backbone substitution: the paper used Gemini 1.5 Pro; this workspace uses local Qwen2.5-1.5B-Instruct so compute jobs can run offline and without paid APIs.
 - Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with deterministic rubric-token overlap.
-- Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The next job uses the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The full main setting is `N=16,T=8`.
+- Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The second used the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The next job uses the full main `N=16,T=8` PoT setting on two validation examples per domain.

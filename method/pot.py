@@ -29,12 +29,16 @@ ALL_ACTIONS = [
 ]
 
 
-def valid_actions(step: int, answered: bool) -> list[str]:
+def valid_actions(step: int, answered: bool, personalized: bool) -> list[str]:
     if step == 0:
         return ["plan"]
-    actions = [a for a in ALL_ACTIONS if a not in {"plan", "revise"}]
     if answered:
-        actions.append("revise")
+        return ["finalize", "revise", "summarize", "reason"]
+    if not personalized:
+        if step == 1:
+            return ["personalize", "checkPersonalization", "clarify"]
+        return ["personalize", "reason", "summarize"]
+    actions = [a for a in ALL_ACTIONS if a not in {"plan", "revise"}]
     return actions
 
 
@@ -47,6 +51,11 @@ def normalize_action(raw: object, actions: list[str]) -> tuple[str, dict]:
     if action not in actions:
         action = actions[0]
     output = raw.get("actionOutput", {})
+    if isinstance(output, str):
+        if action in {"answer", "finalize", "revise"}:
+            output = {"personalizedAnswer": output}
+        else:
+            output = {"text": output}
     return action, output if isinstance(output, dict) else {}
 
 
@@ -62,15 +71,20 @@ def response_from_output(action: str, output: dict, fallback_text: str) -> str:
 def run_pathway(llm: LocalLLM, question: str, profile_text: str, max_steps: int, path_index: int) -> dict:
     state = initial_state(question, profile_text)
     answered = False
+    personalized = False
     last_answer = ""
     steps = []
     for step in range(max_steps):
-        actions = valid_actions(step, answered)
+        actions = valid_actions(step, answered, personalized)
         prompt = action_selection_prompt(state, actions)
         temperature = 0.9 if step == 0 and path_index > 0 else 0.1
         raw_text = llm.generate(prompt, temperature=temperature)
         parsed = extract_json(raw_text)
         action, output = normalize_action(parsed, actions)
+        if action == "personalize" and output:
+            personalized = True
+        if action == "checkPersonalization" and output.get("needsPersonalization") is False:
+            personalized = True
         candidate = response_from_output(action, output, raw_text)
         if candidate:
             last_answer = candidate

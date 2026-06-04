@@ -17,6 +17,10 @@ def initial_state(question: str, profile_text: str) -> str:
     return f"""Your task is to answer a user's question from a post in a personalized way by considering the user's past post questions and detailed descriptions of these questions.
 
 This is a multi-turn task. In each turn, select one valid cognitive action, execute it, and return valid JSON.
+The current post question below is the only question you should answer. The past posts are context for inferring preferences and relevant background; never answer a past post instead of the current post question.
+
+Current post question to answer:
+{question}
 
 Actions:
 - answer: return {{"personalizedAnswer": "..."}}
@@ -32,7 +36,7 @@ Actions:
 Past post questions and detailed descriptions:
 {profile_text}
 
-Current post question:
+Reminder - current post question to answer:
 {question}
 """
 
@@ -42,7 +46,7 @@ def action_selection_prompt(state: str, actions: list[str]) -> str:
     return f"""{state}
 
 Your task is to select one of the valid actions. Choose the next best step toward a final personalized response.
-Use the user's profile evidence whenever it is relevant. If the profile seems unrelated, still answer the current question directly and mention the relevant jurisdiction, item, scene, timestamp, or other concrete details from the question.
+Use the user's profile evidence only when it is relevant to the current question. If the profile seems unrelated, still answer the current question directly and mention the relevant jurisdiction, item, scene, timestamp, or other concrete details from the current question. Do not answer one of the past profile questions.
 
 Valid actions:
 {definitions}
@@ -55,6 +59,8 @@ Do not repeat an earlier planning step when another action is available.
 
 def important_aspects_prompt(profile_text: str) -> str:
     return f"""You are a personalized search assistant with great rating capabilities. Look at the previous questions and details of a user and infer aspects that are important for the user and that the user may expect in responses.
+
+Focus on stable preferences, domains, constraints, and background knowledge. Do not invent a current question and do not overfit to a single unrelated past post.
 
 Return only a JSON list of objects with fields "aspect" and "description".
 
@@ -80,4 +86,5 @@ Return only JSON:
 {{"importantAspects": "...", "personalizedAnswer": "..."}}
 
 The personalizedAnswer must directly answer the question and should include the concrete user-specific aspects needed to make the answer useful.
+Do not answer a different question from the candidate set if it conflicts with the current question.
 """

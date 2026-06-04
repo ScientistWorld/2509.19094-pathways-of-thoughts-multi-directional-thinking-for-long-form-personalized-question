@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: method_runs
-notes: "Run the paper-reported PoT N=1,T=8 condition and CoT baseline on three LaMP-QA validation examples per domain with local Qwen, then evaluate aspect coverage under the paper experiment key."
+notes: "Run the paper's main PoT N=16,T=8 multi-pathway condition and CoT baseline on two LaMP-QA validation examples per domain after fixing premature answering and string action outputs."

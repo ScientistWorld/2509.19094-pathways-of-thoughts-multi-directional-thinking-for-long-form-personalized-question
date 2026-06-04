@@ -28,5 +28,10 @@
 - The smoke scores did not support `core_claim`: `pot_n2_t5_qwen` averaged 0.0833 versus 0.1000 for the CoT baseline on one example per domain.
 - Tightened prompts, action transitions, and evaluator normalization; submitting a broader `pot_n1_t8` run.
 
+### [2026-06-04 07:34] - method_runs
+- GPU job `cbbf6ad7-922` completed with exit code 0 and valid paper-keyed scores.
+- `pot_n1_t8` averaged 0.1380 versus 0.3046 for `in_context_personalization_cot`, so `core_claim` is not reached.
+- Inspected traces and found premature answering and lost string outputs; fixed both and submitting `pot_n16_t8` to test the multi-pathway/Mixture-of-N claim.
+
 ## Stop Justification
 - Not stopped; next action is a compute submission.
