@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Re-run split scoring after replacing saturated worst-domain minimum with domain_score_range balance metric."
+notes: "Even/odd validation split by domain; 16 train metrics, 16 test metrics across 2 methods; average_score test-train gaps are -0.0417 for CoT baseline and -0.0139 for PoT; caveat: frozen outputs cover only 2 examples per domain, so domain metrics are noisy but not byte-identical or saturated."
