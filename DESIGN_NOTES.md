@@ -4,7 +4,7 @@ Checked the train/test split evaluators, split scripts, and scoring schema for a
 
 Changed the split evaluators to emit two extra triangulation metrics from existing output artifacts:
 
-- `worst_domain_score`, the minimum of the three domain coverage scores, so a method that overfits one visible domain is less likely to look good.
+- `domain_score_range`, the gap between best and worst domain coverage scores, so a method that overfits one visible domain is less likely to look good. The first real run showed the earlier `worst_domain_score` minimum saturated at zero on the train slice because the frozen outputs cover only one train example per domain; the range metric preserves the same cross-domain balance intent without collapsing to a constant.
 - `answer_tokens`, a small verbosity constraint based on extracted answer text, so generic long answers that inflate semantic overlap are penalized without making length the main objective.
 
 Updated `scoring/reference.json` to include descriptions for all metrics and to add the two split metrics above. The schema still measures the scientific quantity, personalized aspect coverage, plus machine-independent constraints. I found no paper-agreement metrics such as reproduction error or deviation from published values.

@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Run evaluate_train.sh and evaluate_test.sh with the semantic scorer on existing outputs; populate split scores for train/test judgment."
+notes: "Re-run split scoring after replacing saturated worst-domain minimum with domain_score_range balance metric."

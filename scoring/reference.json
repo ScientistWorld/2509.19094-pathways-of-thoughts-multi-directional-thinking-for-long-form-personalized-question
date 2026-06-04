@@ -25,10 +25,10 @@
           "coefficient": 0.45,
           "description": "Normalized personalized aspect coverage for the Society and Culture domain."
         },
-        "worst_domain_score": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Lowest domain-level aspect coverage, rewarding methods that generalize across domains instead of overfitting one slice."
+        "domain_score_range": {
+          "higher_is_better": false,
+          "coefficient": -0.35,
+          "description": "Range between best and worst domain-level aspect coverage; lower values indicate less domain-specific collapse."
         },
         "response_candidates": {
           "higher_is_better": false,
