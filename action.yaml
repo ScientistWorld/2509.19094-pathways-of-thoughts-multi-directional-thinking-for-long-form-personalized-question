@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
-milestone: core_claim
-notes: "Core claim reproduced on the local LaMP-QA setup: PoT N=16,T=8 semantic aspect score 0.4347 vs CoT 0.3708, with response_candidates tracked as the constraint metric. Environment packaged and validated."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
