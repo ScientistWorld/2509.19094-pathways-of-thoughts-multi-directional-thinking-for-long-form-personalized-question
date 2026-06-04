@@ -15,6 +15,11 @@
 - Adjusted the rerun to two examples per domain to fit the observed one-hour job timeout while still running CoT, `pot_n1_t8`, and `pot_n16_t8`.
 - Resubmitting the fixed implementation; milestone remains `method_runs` until that result is available.
 
+### [2026-06-04 08:51] - method_runs
+- Verified the previous successful job predates the latest benchmark-integrity fixes, so it cannot by itself restore `core_claim`.
+- Narrowed the next job to the minimum fresh core-claim experiment: CoT baseline plus the paper's main `pot_n16_t8` setting on two examples per domain.
+- This preserves the paper's algorithm while improving the chance that the post-audit rerun completes within the observed job timeout.
+
 ### [2026-06-04 08:42] - method_runs
 - Audited the existing PoT reproduction after a prior small-subset run.
 - Fixed benchmark-integrity issues before expanding: evaluation labels are hidden from method loaders by default, state updates better match Algorithm 1, model download guards check concrete files, and local proxy scoring is documented explicitly.

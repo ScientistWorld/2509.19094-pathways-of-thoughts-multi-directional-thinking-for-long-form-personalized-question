@@ -49,8 +49,8 @@
 ## Remaining
 
 - Rerun the fixed implementation after the audit changes; until that job completes, the current conservative milestone remains `method_runs`.
-- Confirm the fresh semantic rerun includes both the paper's `pot_n1_t8` and `pot_n16_t8` settings and still improves over the CoT baseline while reporting candidate and LLM-call constraints.
-- Expand from two to more validation examples per domain to reduce subset noise after the fixed-code rerun completes. The immediate rerun uses two examples per domain because prior observed job timeouts were one hour and the added `pot_n1_t8` pass increases runtime.
+- Confirm the fresh semantic rerun includes the paper's main `pot_n16_t8` setting and still improves over the CoT baseline while reporting candidate and LLM-call constraints.
+- Expand from two to more validation examples per domain to reduce subset noise after the fixed-code rerun completes. The immediate rerun uses two examples per domain and skips optional `pot_n1_t8` because prior observed job timeouts were one hour.
 - Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
 

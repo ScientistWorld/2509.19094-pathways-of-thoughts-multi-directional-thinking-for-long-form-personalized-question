@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fresh post-audit rerun on 2 validation examples per domain: CoT baseline, pot_n1_t8, and pot_n16_t8 with semantic evaluator; validate compare at end."
+notes: "Fresh post-audit core-claim rerun on 2 validation examples per domain: CoT baseline vs pot_n16_t8 with semantic evaluator; validate compare at end."
