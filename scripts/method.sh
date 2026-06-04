@@ -15,7 +15,13 @@ PATHWAYS="${PATHWAYS:-2}"
 MAX_STEPS="${MAX_STEPS:-5}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
 MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-1.5B-Instruct}"
-METHOD_NAME="${METHOD_NAME:-pot_n${PATHWAYS}_t${MAX_STEPS}_qwen}"
+if [ "$PATHWAYS" = "1" ] && [ "$MAX_STEPS" = "8" ]; then
+  METHOD_NAME="${METHOD_NAME:-pot_n1_t8}"
+elif [ "$PATHWAYS" = "16" ] && [ "$MAX_STEPS" = "8" ]; then
+  METHOD_NAME="${METHOD_NAME:-pot_n16_t8}"
+else
+  METHOD_NAME="${METHOD_NAME:-pot_scaled_n${PATHWAYS}_t${MAX_STEPS}}"
+fi
 OUTPUT_ADDR="${OUTPUT_ADDR:-outputs/${METHOD_NAME}.json}"
 
 python -m method.pot \

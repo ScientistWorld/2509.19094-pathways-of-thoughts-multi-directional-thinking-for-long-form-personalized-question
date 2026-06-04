@@ -32,7 +32,7 @@ ALL_ACTIONS = [
 def valid_actions(step: int, answered: bool) -> list[str]:
     if step == 0:
         return ["plan"]
-    actions = [a for a in ALL_ACTIONS if a != "revise"]
+    actions = [a for a in ALL_ACTIONS if a not in {"plan", "revise"}]
     if answered:
         actions.append("revise")
     return actions
@@ -51,7 +51,7 @@ def normalize_action(raw: object, actions: list[str]) -> tuple[str, dict]:
 
 
 def response_from_output(action: str, output: dict, fallback_text: str) -> str:
-    for key in ("personalizedAnswer", "revised", "answer"):
+    for key in ("personalizedAnswer", "revised", "answer", "finalized_answer"):
         if isinstance(output.get(key), str) and output[key].strip():
             return output[key].strip()
     if action == "finalize":
@@ -101,6 +101,8 @@ def run(args: argparse.Namespace) -> None:
         mixed_raw = llm.generate(mixture_prompt(ex["question"], aspect_raw, responses), temperature=0.1, max_new_tokens=args.max_new_tokens)
         mixed = extract_json(mixed_raw)
         final = mixed.get("personalizedAnswer") if isinstance(mixed, dict) else None
+        if isinstance(mixed, dict) and isinstance(mixed.get("importantAspects"), str) and final:
+            final = f"Important aspects considered: {mixed['importantAspects']}\n\n{final}"
         output[ex["id"]] = [{
             "output": final or mixed_raw,
             "domain": ex["domain"],

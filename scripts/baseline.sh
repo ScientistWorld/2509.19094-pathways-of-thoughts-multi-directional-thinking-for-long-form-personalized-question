@@ -20,8 +20,8 @@ cd /home/user
 PER_DOMAIN="${PER_DOMAIN:-1}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
 MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-1.5B-Instruct}"
-METHOD_NAME="${METHOD_NAME:-in_context_personalization_cot_qwen}"
-OUTPUT_ADDR="${OUTPUT_ADDR:-outputs/${METHOD_NAME}.json}"
+METHOD_NAME="${BASELINE_METHOD_NAME:-in_context_personalization_cot}"
+OUTPUT_ADDR="${BASELINE_OUTPUT_ADDR:-outputs/${METHOD_NAME}.json}"
 
 python -m baseline.cot_baseline \
   --dataset-root data/downloads/LaMP-QA \

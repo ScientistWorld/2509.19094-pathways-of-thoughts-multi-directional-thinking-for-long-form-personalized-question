@@ -44,6 +44,33 @@ def aspect_score(answer: str, aspect: dict[str, Any]) -> float:
     return 0.0
 
 
+def answer_text(record: dict[str, Any]) -> str:
+    """Extract only answer-bearing text from a generated artifact.
+
+    Some local LLM runs return malformed or fenced JSON. Scoring the whole raw
+    string can reward schema fields such as "importantAspects" rather than the
+    answer itself, so the evaluator normalizes artifacts before applying the
+    rubric scorer.
+    """
+    raw = record.get("output", "")
+    if not isinstance(raw, str):
+        return str(raw)
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        parsed = None
+    if isinstance(parsed, dict):
+        for key in ("personalizedAnswer", "answer", "revised", "finalized_answer"):
+            value = parsed.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    for key in ("personalizedAnswer", "answer", "revised", "finalized_answer"):
+        match = re.search(rf'"{key}"\s*:\s*"((?:[^"\\]|\\.)*)', raw, flags=re.S)
+        if match:
+            return match.group(1).replace("\\n", "\n").replace('\\"', '"').strip()
+    return raw
+
+
 def load_outputs(paths: list[str]) -> dict[str, dict[str, Any]]:
     runs: dict[str, dict[str, Any]] = {}
     for path in paths:
@@ -63,27 +90,24 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     for method, by_id in runs.items():
         domain_scores: dict[str, list[float]] = defaultdict(list)
         candidates = []
-        calls = []
         for qid, record in by_id.items():
             ex = examples.get(qid)
             if not ex:
                 continue
-            answer = record.get("output", "")
+            answer = answer_text(record)
             scores = [aspect_score(answer, aspect) for aspect in ex.get("rubric_aspects", [])]
             domain_scores[ex["domain"]].append(sum(scores) / len(scores) if scores else 0.0)
             candidates.append(float(record.get("response_candidates", 1)))
-            calls.append(float(record.get("llm_calls", record.get("response_candidates", 1))))
         metrics = {}
         for domain_key in DOMAIN_PATHS:
             vals = domain_scores.get(domain_key, [])
             metrics[f"{domain_key}_score"] = sum(vals) / len(vals) if vals else 0.0
         metrics["average_score"] = sum(metrics[f"{d}_score"] for d in DOMAIN_PATHS) / len(DOMAIN_PATHS)
         metrics["response_candidates"] = sum(candidates) / len(candidates) if candidates else 0.0
-        metrics["llm_calls"] = sum(calls) / len(calls) if calls else 0.0
         results[method] = metrics
     scores = {
         "experiments": {
-            "lampqa_qwen_subset": {
+            args.experiment_name: {
                 "results": results
             }
         }
@@ -103,6 +127,7 @@ def main() -> None:
     parser.add_argument("--profile-items", type=int, default=10)
     parser.add_argument("--outputs", nargs="+", required=True)
     parser.add_argument("--score-addr", default="scoring/scores.json")
+    parser.add_argument("--experiment-name", default="lampqa_gemini_main")
     evaluate(parser.parse_args())
 
 

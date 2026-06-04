@@ -42,12 +42,14 @@ def action_selection_prompt(state: str, actions: list[str]) -> str:
     return f"""{state}
 
 Your task is to select one of the valid actions. Choose the next best step toward a final personalized response.
+Use the user's profile evidence whenever it is relevant. If the profile seems unrelated, still answer the current question directly and mention the relevant jurisdiction, item, scene, timestamp, or other concrete details from the question.
 
 Valid actions:
 {definitions}
 
 Return only JSON with this schema:
 {{"action": "<one valid action>", "reason": "...", "actionOutput": {{...}}}}
+Do not repeat an earlier planning step when another action is available.
 """
 
 
@@ -75,5 +77,7 @@ Responses:
 {rendered}
 
 Return only JSON:
-{{"personalizedAnswer": "..."}}
+{{"importantAspects": "...", "personalizedAnswer": "..."}}
+
+The personalizedAnswer must directly answer the question and should include the concrete user-specific aspects needed to make the answer useful.
 """

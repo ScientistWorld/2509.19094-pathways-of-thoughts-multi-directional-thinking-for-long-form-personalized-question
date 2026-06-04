@@ -11,16 +11,21 @@
 - A lightweight fake-output evaluator sanity check produced a valid `scoring/scores.json` shape.
 - Fixed an audit issue: removed placeholder zero values from `scoring/reference.json`; it now contains only paper-reported Gemini Table 1 numbers.
 - Fixed an audit issue: moved the shared local LLM loader to `data/local_llm.py` so the baseline does not import from `method/`.
+- GPU smoke job `e032c23e-e25` completed with exit code 0. The CoT baseline and PoT `N=2,T=5` both generated LaMP-QA artifacts and `scripts/evaluate.sh` wrote scores, so the paper method runs end-to-end.
+- Tightened the local PoT prompts, prevented repeated planning after the initial plan action, normalized evaluator answer extraction, and aligned generated score experiment/method names with `scoring/reference.json`.
 
 ## Results
 
-- No real reproduced scores exist yet. A GPU smoke job is being submitted to generate baseline and PoT artifacts on one LaMP-QA validation example per domain.
+- Smoke job on one validation example per domain, before the latest robustness fixes:
+  - `in_context_personalization_cot_qwen`: average score 0.1000, response candidates 1.
+  - `pot_n2_t5_qwen`: average score 0.0833, response candidates 2.
+- The smoke result supports `method_runs` only. It does not support `core_claim` because PoT underperformed the CoT baseline on the tiny subset.
 
 ## Remaining
 
-- Wait for the GPU smoke job and inspect the generated `scoring/scores.json`.
-- If the method runs but performs poorly, adjust prompting, parsing, or subset size and resubmit.
-- If the smoke job succeeds, scale toward `N=4` or more examples per domain to support the core claim.
+- Run the paper-reported `pot_n1_t8` condition against `in_context_personalization_cot` on three validation examples per domain.
+- Inspect `scoring/scores.json` from the next job with `python validate.py --compare`.
+- If `pot_n1_t8` remains below the CoT baseline, inspect per-example failures and resubmit with further prompt/action fixes or a larger `N` setting.
 
 ## Issues
 
@@ -28,9 +33,10 @@
 - The immediate validation failure was `scoring/reference.json not found`; this has been fixed.
 - The exact Gemini generator/evaluator used by the paper is not available without paid APIs, so this environment uses a local open-weight backbone and deterministic local evaluator.
 - A prior version added a local-subset reference entry with placeholder zeros; this was removed because `reference.json` should contain paper-reported values.
+- The first smoke subset was too small and noisy for a claim: the first arts example is ambiguous without its linked video, and the local Qwen model repeated planning steps before the transition policy was tightened.
 
 ## Deviations from Paper
 
 - Backbone substitution: the paper used Gemini 1.5 Pro; this workspace uses local Qwen2.5-1.5B-Instruct so compute jobs can run offline and without paid APIs.
 - Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with deterministic rubric-token overlap.
-- Scale: the first submitted job uses `N=2,T=5` and one validation example per domain as a smoke test. The full paper setting is `N=16,T=8`.
+- Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The next job uses the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The full main setting is `N=16,T=8`.

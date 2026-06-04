@@ -13,9 +13,9 @@ set -e
 
 cd /home/user
 
-export PER_DOMAIN="${PER_DOMAIN:-1}"
-export PATHWAYS="${PATHWAYS:-2}"
-export MAX_STEPS="${MAX_STEPS:-5}"
-export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-192}"
+export PER_DOMAIN="${PER_DOMAIN:-3}"
+export PATHWAYS="${PATHWAYS:-1}"
+export MAX_STEPS="${MAX_STEPS:-8}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-320}"
 
 bash scripts/reproduce.sh

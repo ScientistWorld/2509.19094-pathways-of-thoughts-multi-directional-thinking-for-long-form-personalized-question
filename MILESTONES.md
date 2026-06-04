@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -21,6 +21,12 @@
 - Audited the implementation and confirmed the PoT computational steps are present.
 - Removed non-paper placeholder reference values and moved shared baseline/model utilities out of `method/`.
 - Resubmitting the smoke job after the audit fixes.
+
+### [2026-06-04 07:18] - method_runs
+- GPU smoke job `e032c23e-e25` completed with exit code 0.
+- The actual PoT algorithm generated end-to-end artifacts and `scripts/evaluate.sh` scored them.
+- The smoke scores did not support `core_claim`: `pot_n2_t5_qwen` averaged 0.0833 versus 0.1000 for the CoT baseline on one example per domain.
+- Tightened prompts, action transitions, and evaluator normalization; submitting a broader `pot_n1_t8` run.
 
 ## Stop Justification
 - Not stopped; next action is a compute submission.
