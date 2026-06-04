@@ -1,4 +1,8 @@
-"""Thin local Hugging Face LLM wrapper used by PoT."""
+"""Shared local Hugging Face LLM utilities.
+
+This lives in data/ rather than method/ so baselines can use the same frozen
+backbone loader without depending on the paper-method implementation.
+"""
 
 from __future__ import annotations
 

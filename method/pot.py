@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from data.lampqa import load_examples, profile_to_text
-from method.local_llm import LocalLLM, extract_json
+from data.local_llm import LocalLLM, extract_json
 from method.prompts import action_selection_prompt, important_aspects_prompt, initial_state, mixture_prompt
 
 

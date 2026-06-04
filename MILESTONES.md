@@ -17,5 +17,10 @@
 - Ran `python validate.py` and a lightweight evaluator sanity check successfully.
 - Submitting a GPU smoke job; milestone remains `none` until the job completes.
 
+### [2026-06-04 07:20] - none
+- Audited the implementation and confirmed the PoT computational steps are present.
+- Removed non-paper placeholder reference values and moved shared baseline/model utilities out of `method/`.
+- Resubmitting the smoke job after the audit fixes.
+
 ## Stop Justification
 - Not stopped; next action is a compute submission.

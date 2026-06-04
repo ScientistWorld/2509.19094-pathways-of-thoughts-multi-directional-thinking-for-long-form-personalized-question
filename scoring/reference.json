@@ -2,7 +2,7 @@
   "experiments": {
     "lampqa_gemini_main": {
       "description": "Main LaMP-QA benchmark comparison from Table 1 using Gemini 1.5 Pro as the backbone LLM. Scores are normalized personalized-aspect coverage, averaged by domain and macro-averaged across domains.",
-      "weight": 0.7,
+      "weight": 1.0,
       "primary_metric": "average_score",
       "metrics": {
         "average_score": {
@@ -106,57 +106,6 @@
           "lifestyle_personal_development_score": 0.496,
           "society_culture_score": 0.5362,
           "response_candidates": 16
-        }
-      }
-    },
-    "lampqa_qwen_subset": {
-      "description": "Scaled reproduction on a small LaMP-QA validation subset across all three domains using a local Qwen2.5-1.5B-Instruct backbone and deterministic rubric-overlap evaluator. This preserves the PoT inference procedure while replacing unavailable Gemini generation/judging.",
-      "weight": 0.3,
-      "primary_metric": "average_score",
-      "metrics": {
-        "average_score": {
-          "higher_is_better": true,
-          "coefficient": 1.0
-        },
-        "arts_entertainment_score": {
-          "higher_is_better": true,
-          "coefficient": 0.5
-        },
-        "lifestyle_personal_development_score": {
-          "higher_is_better": true,
-          "coefficient": 0.5
-        },
-        "society_culture_score": {
-          "higher_is_better": true,
-          "coefficient": 0.5
-        },
-        "response_candidates": {
-          "higher_is_better": false,
-          "coefficient": -0.2
-        },
-        "llm_calls": {
-          "higher_is_better": false,
-          "coefficient": -0.1
-        }
-      },
-      "results": {
-        "in_context_personalization_cot_qwen": {
-          "type": "baseline",
-          "average_score": 0.0,
-          "arts_entertainment_score": 0.0,
-          "lifestyle_personal_development_score": 0.0,
-          "society_culture_score": 0.0,
-          "response_candidates": 1,
-          "llm_calls": 1
-        },
-        "pot_n2_t5_qwen": {
-          "type": "proposed",
-          "average_score": 0.0,
-          "arts_entertainment_score": 0.0,
-          "lifestyle_personal_development_score": 0.0,
-          "society_culture_score": 0.0,
-          "response_candidates": 2,
-          "llm_calls": 12
         }
       }
     }

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "GPU smoke job: run CoT baseline and PoT N=2,T=5 on one LaMP-QA validation example per domain with local Qwen, then evaluate aspect coverage."
+notes: "After audit fixes, run GPU smoke job: CoT baseline and PoT N=2,T=5 on one LaMP-QA validation example per domain with local Qwen, then evaluate aspect coverage."

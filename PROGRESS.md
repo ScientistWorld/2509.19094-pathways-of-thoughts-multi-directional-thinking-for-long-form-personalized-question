@@ -9,6 +9,8 @@
 - `baseline/cot_baseline.py` implements the paper's in-context personalization with CoT baseline.
 - `eval/aspect_coverage.py` independently scores generated artifacts without importing `method/`.
 - A lightweight fake-output evaluator sanity check produced a valid `scoring/scores.json` shape.
+- Fixed an audit issue: removed placeholder zero values from `scoring/reference.json`; it now contains only paper-reported Gemini Table 1 numbers.
+- Fixed an audit issue: moved the shared local LLM loader to `data/local_llm.py` so the baseline does not import from `method/`.
 
 ## Results
 
@@ -25,6 +27,7 @@
 - Prior workspace contents were largely placeholders: briefing files, scoring docs, and method/eval/baseline directories did not contain a reproduction.
 - The immediate validation failure was `scoring/reference.json not found`; this has been fixed.
 - The exact Gemini generator/evaluator used by the paper is not available without paid APIs, so this environment uses a local open-weight backbone and deterministic local evaluator.
+- A prior version added a local-subset reference entry with placeholder zeros; this was removed because `reference.json` should contain paper-reported values.
 
 ## Deviations from Paper
 

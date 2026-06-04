@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from data.lampqa import load_examples, profile_to_text
-from method.local_llm import LocalLLM, extract_json
+from data.local_llm import LocalLLM, extract_json
 
 
 def prompt(question: str, profile_text: str) -> str:
