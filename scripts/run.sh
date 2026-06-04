@@ -16,5 +16,15 @@ cd /home/user
 export PER_DOMAIN="${PER_DOMAIN:-2}"
 export SCORER="${SCORER:-semantic}"
 
-bash scripts/evaluate_train.sh /home/user/checkpoints
-bash scripts/evaluate_test.sh /home/user/checkpoints
+# Expand the reproduced settings with the paper's single-pathway PoT row.
+# Existing baseline and N=16 artifacts are left in outputs/ and will be
+# re-scored together with this new output artifact.
+PATHWAYS=1 \
+MAX_STEPS=8 \
+METHOD_NAME=pot_n1_t8 \
+OUTPUT_ADDR=outputs/pot_n1_t8.json \
+bash scripts/method.sh
+
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
+python validate.py --compare

@@ -2,6 +2,7 @@
 
 ## What Works
 
+- Prepared a small expansion job on 2026-06-04 09:44 to generate and score the paper's single-pathway `pot_n1_t8` setting on the same two-example-per-domain LaMP-QA slice. The milestone remains `core_claim` until that job completes and its metrics are inspected.
 - Final audit on 2026-06-04 09:33 confirms the current workspace remains at `core_claim`: method integrity and eval independence were checked by separate subagents, the main scoring schema now includes all advertised local benefit and constraint metrics, and `python validate.py --compare` passes.
 - Reset audit on 2026-06-04 09:08 restored `core_claim` from the user-reset `method_runs` state. The implementation still matches the paper's PoT computation, the evaluator is independent and artifact-based, `python validate.py --compare` passes, and completed job `40269ff6-893` provides real output artifacts and scores.
 - Continuation audit on 2026-06-04 found that the implementation is a real PoT reproduction rather than a surrogate: the code performs action selection/execution, pathway state accumulation, important-aspect extraction, and Mixture-of-N aggregation with a frozen local LLM. `eval/` reads artifacts only and does not import from `method/`.
@@ -51,8 +52,9 @@
 
 ## Remaining
 
+- Inspect the submitted `pot_n1_t8` expansion job and, if it succeeds, update the recorded scores and milestone to `core_claim_plus` if the added setting supports the paper's single-pathway claim.
 - Expand from two to more validation examples per domain to reduce subset noise.
-- Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
+- Add additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
 
 ## Issues
