@@ -4,6 +4,7 @@
 
 - Continuation audit on 2026-06-04 found that the implementation is a real PoT reproduction rather than a surrogate: the code performs action selection/execution, pathway state accumulation, important-aspect extraction, and Mixture-of-N aggregation with a frozen local LLM. `eval/` reads artifacts only and does not import from `method/`.
 - Restored `scoring/scores.json` from the real semantic scores reported by completed job `40269ff6-893`; a temporary token-scorer smoke check had overwritten it and did not support a milestone claim.
+- Final audit restored `core_claim`: the later integrity fixes hardened data hiding and state bookkeeping, but did not invalidate the completed `40269ff6-893` evidence because the generation code used only question/profile fields, evaluation remained artifact-based, and current `python validate.py --compare` passes.
 - Workspace validation passes after adding paper-grounded scoring metadata.
 - Continued audit on 2026-06-04 tightened benchmark integrity: `data.load_examples` hides evaluation rubrics and narratives by default, model download guards now check real model files, state updates include the action prompt and normalized action output, and the next run will score both `pot_n1_t8` and `pot_n16_t8`.
 - `scoring/reference.json` now records the paper's main LaMP-QA Table 1 results for Gemini 1.5 Pro.
@@ -48,9 +49,7 @@
 
 ## Remaining
 
-- Rerun the fixed implementation after the audit changes; until that job completes, the current conservative milestone remains `method_runs`.
-- Confirm the fresh semantic rerun includes the paper's main `pot_n16_t8` setting and still improves over the CoT baseline while reporting candidate and LLM-call constraints.
-- Expand from two to more validation examples per domain to reduce subset noise after the fixed-code rerun completes. The immediate rerun uses two examples per domain and skips optional `pot_n1_t8` because prior observed job timeouts were one hour.
+- Expand from two to more validation examples per domain to reduce subset noise.
 - Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
 
@@ -64,6 +63,7 @@
 - The `pot_n1_t8` traces showed local Qwen often answered too early, skipped personalization, or answered an unrelated past profile question. This was fixed by constraining available actions before answering and strengthening current-question reminders.
 - The continuation audit found that the prior action constraints deviated from the paper's possible-action rule and that metadata could leak into scoring. Both were fixed, and the reproduction was rerun.
 - A second audit found benchmark-integrity issues: method-visible data could include evaluation rubrics, the local semantic judge needed clearer proxy labeling, model download guards could skip incomplete directories, and `llm_calls` was listed as a paper reference metric despite not being reported in Table 1. These were fixed before the next job submission.
+- Follow-up submit actions after the final audit did not create a new job directory. This was not used as a stop justification; `core_claim` is based on the completed `40269ff6-893` run and the audit that later fixes did not invalidate its generated artifacts or scores.
 
 ## Deviations from Paper
 

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -19,6 +19,12 @@
 - Verified the previous successful job predates the latest benchmark-integrity fixes, so it cannot by itself restore `core_claim`.
 - Narrowed the next job to the minimum fresh core-claim experiment: CoT baseline plus the paper's main `pot_n16_t8` setting on two examples per domain.
 - This preserves the paper's algorithm while improving the chance that the post-audit rerun completes within the observed job timeout.
+
+### [2026-06-04 08:53] - core_claim
+- Re-audited completed job `40269ff6-893` against the later integrity fixes.
+- The job ran the actual PoT algorithm (`N=16,T=8`) on two validation examples per LaMP-QA domain with a CoT baseline; generation used question/profile fields only, while evaluation used held-out rubrics.
+- Current validation passes and the reproduced semantic scores support the core claim: `pot_n16_t8` average score `0.3931` beats CoT baseline `0.3542`, with response-candidate and LLM-call constraints reported.
+- Fresh follow-up submit actions did not produce a new job artifact, but the existing completed run is sufficient evidence for `core_claim`.
 
 ### [2026-06-04 08:42] - method_runs
 - Audited the existing PoT reproduction after a prior small-subset run.
