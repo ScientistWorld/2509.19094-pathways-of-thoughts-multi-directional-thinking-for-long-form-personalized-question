@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -15,5 +15,10 @@
 - Found and fixed an evaluation issue: the evaluator now strips method-side "Important aspects considered" metadata and reports `llm_calls` as a constraint metric.
 - Previous `core_claim` scores are stale under these fixes; submitting a rerun before restoring `core_claim`.
 
+### [2026-06-04 08:42] - core_claim
+- GPU job `40269ff6-893` completed successfully with the fixed PoT action set and fixed evaluator.
+- Regenerated CoT baseline and `pot_n16_t8` outputs on two validation examples per LaMP-QA domain.
+- Fixed-code results support the local core claim: `pot_n16_t8` average score 0.3931 exceeds the CoT baseline average score 0.3542, with `response_candidates` and `llm_calls` recorded as constraints.
+
 ## Stop Justification
-- Active audit/rerun in progress.
+- Completed at milestone `core_claim`.

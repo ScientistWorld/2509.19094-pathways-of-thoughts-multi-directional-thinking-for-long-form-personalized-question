@@ -20,6 +20,7 @@
 - CPU job `e4485140-007` completed with exit code 0 and re-scored the existing artifacts with the semantic evaluator.
 - The core claim is reproduced on the local setup: `pot_n16_t8` improves average aspect coverage over the in-context personalization with CoT baseline while tracking response-candidate count as a constraint.
 - Continuation audit found two issues in the prior core-claim state and fixed them before restoring the milestone: PoT's possible-action set now follows the paper's rule after the initial planning step, and evaluation strips method-side important-aspect metadata while reporting `llm_calls`.
+- GPU job `40269ff6-893` completed with exit code 0 after the continuation audit fixes. The fixed implementation and evaluator still support the local core claim.
 
 ## Results
 
@@ -36,11 +37,14 @@
   - `in_context_personalization_cot`: average score 0.3708, response candidates 1.
   - `pot_n16_t8`: average score 0.4347, response candidates 16.
   - Paper reference for `pot_n16_t8`: average score 0.4440, response candidates 16.
-- These semantic results support `core_claim`: the implemented PoT computation improves personalized answer quality over the implemented CoT baseline, and the evaluation records the additional response-candidate cost.
+- Fixed-code rerun after the continuation audit (`40269ff6-893`, two validation examples per domain):
+  - `in_context_personalization_cot`: average score 0.3542, response candidates 1.0, LLM calls 1.0.
+  - `pot_n16_t8`: average score 0.3931, response candidates 16.0, LLM calls 119.17.
+  - Paper reference for `pot_n16_t8`: average score 0.4440, response candidates 16.
+- The fixed-code semantic results support `core_claim`: the implemented PoT computation improves personalized answer quality over the implemented CoT baseline, and the evaluation records both candidate-count and LLM-call cost.
 
 ## Remaining
 
-- Regenerate outputs and scores after the continuation audit fixes; old scores are stale because both method action selection and answer extraction changed.
 - Expand from two to more validation examples per domain to reduce subset noise.
 - Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.
@@ -53,6 +57,7 @@
 - A prior version added a local-subset reference entry with placeholder zeros; this was removed because `reference.json` should contain paper-reported values.
 - The first smoke subset was too small and noisy for a claim: the first arts example is ambiguous without its linked video, and the local Qwen model repeated planning steps before the transition policy was tightened.
 - The `pot_n1_t8` traces showed local Qwen often answered too early, skipped personalization, or answered an unrelated past profile question. This was fixed by constraining available actions before answering and strengthening current-question reminders.
+- The continuation audit found that the prior action constraints deviated from the paper's possible-action rule and that metadata could leak into scoring. Both were fixed, and the reproduction was rerun.
 
 ## Deviations from Paper
 
