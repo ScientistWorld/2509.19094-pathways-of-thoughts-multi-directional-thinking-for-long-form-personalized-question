@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-06-04 09:08] - core_claim
+- Continued from the user-reset `method_runs` state and audited the existing workspace before making changes.
+- Verified that `method/pot.py` implements the paper's actual PoT computation: MDP-style action selection, state concatenation, multiple pathways, important-aspect extraction, and Mixture-of-N aggregation.
+- Verified that `eval/` remains independent and artifact-based, `python validate.py --compare` passes, and `scoring/scores.json` traces to completed job `40269ff6-893` outputs rather than copied paper values.
+- Restored `core_claim`: `pot_n16_t8` scores `0.3931` average aspect coverage versus `0.3542` for the CoT baseline on the local LaMP-QA subset, while reporting response-candidate and LLM-call constraints.
+
 ### [2026-06-04 08:47] - method_runs
 - Continued the reset audit from `method_runs`.
 - Verified the implementation contains the actual PoT computation and that evaluation is independent and artifact-based.

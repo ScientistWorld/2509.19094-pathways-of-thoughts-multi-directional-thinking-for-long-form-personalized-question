@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim
-notes: "Verified completed PoT reproduction: pot_n16_t8 improves over CoT baseline on LaMP-QA subset with semantic aspect scorer and constraint metrics; environment is packaged."
+notes: "Reset audit restored core_claim: PoT implementation and artifact-only evaluation are intact, validate.py --compare passes, and completed job 40269ff6-893 shows pot_n16_t8 beating the CoT baseline with constraint metrics reported."

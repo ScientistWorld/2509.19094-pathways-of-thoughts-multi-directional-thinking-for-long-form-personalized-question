@@ -2,6 +2,7 @@
 
 ## What Works
 
+- Reset audit on 2026-06-04 09:08 restored `core_claim` from the user-reset `method_runs` state. The implementation still matches the paper's PoT computation, the evaluator is independent and artifact-based, `python validate.py --compare` passes, and completed job `40269ff6-893` provides real output artifacts and scores.
 - Continuation audit on 2026-06-04 found that the implementation is a real PoT reproduction rather than a surrogate: the code performs action selection/execution, pathway state accumulation, important-aspect extraction, and Mixture-of-N aggregation with a frozen local LLM. `eval/` reads artifacts only and does not import from `method/`.
 - Restored `scoring/scores.json` from the real semantic scores reported by completed job `40269ff6-893`; a temporary token-scorer smoke check had overwritten it and did not support a milestone claim.
 - Final audit restored `core_claim`: the later integrity fixes hardened data hiding and state bookkeeping, but did not invalidate the completed `40269ff6-893` evidence because the generation code used only question/profile fields, evaluation remained artifact-based, and current `python validate.py --compare` passes.
