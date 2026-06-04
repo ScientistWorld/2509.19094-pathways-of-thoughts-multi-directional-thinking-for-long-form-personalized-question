@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: pending
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Fixed-code rerun 40269ff6-893 completed successfully. PoT N=16,T=8 improves average semantic aspect coverage over the CoT personalization baseline on the local LaMP-QA subset while reporting response_candidates and llm_calls constraints."
+milestone: method_runs
+notes: ""
