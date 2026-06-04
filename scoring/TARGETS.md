@@ -6,5 +6,5 @@ Measures whether a personalized long-form QA system covers the user-specific asp
 
 - **Metric**: `average_score` (higher is better)
 - **Domain metrics**: `arts_entertainment_score`, `lifestyle_personal_development_score`, and `society_culture_score` (higher is better)
-- **Constraint metric**: `response_candidates` (lower is better for a comparable or better quality score)
+- **Constraint metrics**: `response_candidates` and `llm_calls` (lower is better for a comparable or better quality score)
 - **How to run evaluation**: generate answer artifacts for the LaMP-QA examples, then run `scripts/evaluate.sh` to compute normalized aspect-coverage scores and write `scoring/scores.json`.

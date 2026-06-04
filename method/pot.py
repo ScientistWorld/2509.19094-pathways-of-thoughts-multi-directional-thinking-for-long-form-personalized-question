@@ -32,13 +32,9 @@ ALL_ACTIONS = [
 def valid_actions(step: int, answered: bool, personalized: bool) -> list[str]:
     if step == 0:
         return ["plan"]
-    if answered:
-        return ["finalize", "revise", "summarize", "reason"]
-    if not personalized:
-        if step == 1:
-            return ["personalize", "checkPersonalization", "clarify"]
-        return ["personalize", "reason", "summarize"]
-    actions = [a for a in ALL_ACTIONS if a not in {"plan", "revise"}]
+    actions = list(ALL_ACTIONS)
+    if not answered:
+        actions.remove("revise")
     return actions
 
 

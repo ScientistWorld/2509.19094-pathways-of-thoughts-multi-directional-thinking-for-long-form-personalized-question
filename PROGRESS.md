@@ -19,6 +19,7 @@
 - Replaced the crude token-overlap evaluator with a local MiniLM semantic aspect scorer to better approximate the paper's LLM judge while preserving the same artifact-only evaluation interface.
 - CPU job `e4485140-007` completed with exit code 0 and re-scored the existing artifacts with the semantic evaluator.
 - The core claim is reproduced on the local setup: `pot_n16_t8` improves average aspect coverage over the in-context personalization with CoT baseline while tracking response-candidate count as a constraint.
+- Continuation audit found two issues in the prior core-claim state and fixed them before restoring the milestone: PoT's possible-action set now follows the paper's rule after the initial planning step, and evaluation strips method-side important-aspect metadata while reporting `llm_calls`.
 
 ## Results
 
@@ -39,6 +40,7 @@
 
 ## Remaining
 
+- Regenerate outputs and scores after the continuation audit fixes; old scores are stale because both method action selection and answer extraction changed.
 - Expand from two to more validation examples per domain to reduce subset noise.
 - Add more paper rows such as `pot_n1_t8` and additional non-PoT baselines under the semantic evaluator.
 - If a larger open local model becomes available within budget, rerun the same scripts without changing the protocol to test whether the paper-level Gemini score gap narrows further.

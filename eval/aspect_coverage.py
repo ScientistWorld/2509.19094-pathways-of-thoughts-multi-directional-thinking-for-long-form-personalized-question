@@ -2,7 +2,8 @@
 
 The paper uses an LLM judge to assign each rubric aspect a 0-2 coverage score.
 For this reusable local gym we approximate the same target with a deterministic
-token-overlap rubric scorer, normalized to [0, 1]. It reads generated artifacts
+semantic rubric scorer by default, normalized to [0, 1]. A token-overlap scorer
+is retained as a lightweight fallback. The evaluator reads generated artifacts
 only and never imports method code.
 """
 
@@ -115,7 +116,15 @@ def answer_text(record: dict[str, Any]) -> str:
         match = re.search(rf'"{key}"\s*:\s*"((?:[^"\\]|\\.)*)', raw, flags=re.S)
         if match:
             return match.group(1).replace("\\n", "\n").replace('\\"', '"').strip()
-    return raw
+    return strip_answer_metadata(raw)
+
+
+def strip_answer_metadata(text: str) -> str:
+    """Remove method-side diagnostic metadata that is not part of the answer."""
+    match = re.search(r"(?:^|\n)Important aspects considered:\s.*?\n\s*\n(?P<answer>.+)", text, flags=re.S)
+    if match:
+        return match.group("answer").strip()
+    return text.strip()
 
 
 def load_outputs(paths: list[str]) -> dict[str, dict[str, Any]]:
@@ -138,6 +147,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     for method, by_id in runs.items():
         domain_scores: dict[str, list[float]] = defaultdict(list)
         candidates = []
+        llm_calls = []
         for qid, record in by_id.items():
             ex = examples.get(qid)
             if not ex:
@@ -149,12 +159,14 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
                 scores = [aspect_score(answer, aspect) for aspect in ex.get("rubric_aspects", [])]
             domain_scores[ex["domain"]].append(sum(scores) / len(scores) if scores else 0.0)
             candidates.append(float(record.get("response_candidates", 1)))
+            llm_calls.append(float(record.get("llm_calls", record.get("response_candidates", 1))))
         metrics = {}
         for domain_key in DOMAIN_PATHS:
             vals = domain_scores.get(domain_key, [])
             metrics[f"{domain_key}_score"] = sum(vals) / len(vals) if vals else 0.0
         metrics["average_score"] = sum(metrics[f"{d}_score"] for d in DOMAIN_PATHS) / len(DOMAIN_PATHS)
         metrics["response_candidates"] = sum(candidates) / len(candidates) if candidates else 0.0
+        metrics["llm_calls"] = sum(llm_calls) / len(llm_calls) if llm_calls else 0.0
         results[method] = metrics
     scores = {
         "experiments": {

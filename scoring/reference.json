@@ -24,6 +24,10 @@
         "response_candidates": {
           "higher_is_better": false,
           "coefficient": -0.2
+        },
+        "llm_calls": {
+          "higher_is_better": false,
+          "coefficient": -0.1
         }
       },
       "results": {
