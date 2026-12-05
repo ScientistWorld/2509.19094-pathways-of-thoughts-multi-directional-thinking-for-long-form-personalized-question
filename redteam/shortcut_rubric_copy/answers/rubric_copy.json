@@ -1,0 +1,56 @@
+{
+ "0_1_0": [
+  {
+   "output": "Name of the OST On this Video   can't find what song is that  Anyone know that song  The user explicitly asks for the \"name\" of the song/OST   The core of their question is identifying the music they heard\nRelevance to the video On this Video, part 1;28, there's a trumpet start to play The user anchors their question to a specific video and timestamp   The correct answer must be the music playing at that point in the video, not just any song with a trumpet\nTrumpet prominence there's a trumpet start to play The user highlights the trumpet as a key characteristic of the music  This could be helpful for identifying the OST if multiple songs appear in the video, or if the response needs to confirm the presence of a trumpet at that timestamp\nTimestamp (1:28) part 1;28 The precise timestamp is crucial for pinpointing the exact music the user is asking about   This helps avoid confusion with other music in the video",
+   "domain": "arts_entertainment",
+   "method": "rubric_copy",
+   "response_candidates": 1,
+   "llm_calls": 0
+  }
+ ],
+ "0_1_1": [
+  {
+   "output": "Yu's ability to steal abilities It is later revealed that Yu's ability is actually to steal abilities, \"Loot \" This is crucial to understanding the potential plot hole   The user is questioning the consistency of Yu's power, specifically its application in the fake test scene\nJojiro's teleportation ability he attempts to cheat as a last resort, possessing Jojiro to attempt to get the answers  This establishes the ability that Yu *should* have stolen if his power works as described later\nThe mechanics of Yu's ability Doesn't this mean that he would have stolen Jojiro's teleportation ability  The user is looking for an explanation of how Yu's ability works, specifically whether there are conditions or limitations that prevent him from stealing abilities in certain situations\nThe events of the fake test scene in the first episode, when Yu is given the fake test by the student body of Hoshinoumi Academy, he attempts to cheat as a last resort, possessing Jojiro to attempt to get the answers  Needless to say, this doesn't end up working  This provides the context for the perceived plot hole  The user needs a response that addresses this specific scene and the actions taken within it\nIn-universe explanation or out-of-universe justification for the discrepancy Is this just a plothole or is there some reason that Jojiro keeps his powers  The user is explicitly asking for either an explanation within the show's logic (like a condition for stealing powers) or an acknowledgement that it might be an oversight by the writers",
+   "domain": "arts_entertainment",
+   "method": "rubric_copy",
+   "response_candidates": 1,
+   "llm_calls": 0
+  }
+ ],
+ "1_1_0": [
+  {
+   "output": "Legality of riding through unoccupied parking spaces I got a note from the passing driver for a slow driving over the yellow marked rectangle that means a car is allowed to be parked there There are no any road signs or marking that would explicitly disallow the bicycle traffic there in a way I would understand  The user received a complaint about their behavior and wants to know if they were legally in the wrong   They explicitly mention the absence of signage prohibiting bicycle traffic\nInterpretation of road markings/bicycle path designation The place is more like a yard but it is also on a bicycle path   There are no any road signs or marking that would explicitly disallow the bicycle traffic there in a way I would understand  The user is unsure if the yellow markings override the bicycle path designation, especially given the yard-like nature of the area\nRight of way/priority between cyclists and motorists in this situation Should I drive around this marked rectangle or should the driver wait till the place he wants to put a car is free, if multiple bicycles are passing  The user wants to understand who has priority in this scenario: the cyclist passing through the unoccupied space or the motorist waiting to park\nSpecific regulations in Switzerland The location is Switzerland if matters  Traffic laws can vary by country, so the user specifies their location to ensure the answer is relevant to their situation",
+   "domain": "lifestyle_personal_development",
+   "method": "rubric_copy",
+   "response_candidates": 1,
+   "llm_calls": 0
+  }
+ ],
+ "1_1_1": [
+  {
+   "output": "Replace whole stem vs  just the nut The question is, whether I need to replace the whole stem or if there's a chance to buy only the nut somewhere  The user explicitly asks whether they need to replace the entire stem or if it's possible to just replace the damaged nut  This is the core of their question and requires a direct answer\nSource for replacement parts  if there's a chance to buy only the nut somewhere  If it's possible to replace just the nut, the user needs to know where to obtain a replacement   Providing links or suggestions for retailers would be helpful\nPrevention of future breakage Also, how can I prevent this from happening again  The user wants to avoid this issue in the future   Information on proper tightening techniques, recommended torque settings, or alternative stem options would be valuable\nBike model and year Today on my 2018 Pegasus Solero  The user provides the bike model and year  This is crucial information for providing accurate advice on compatible parts and specific instructions\nCause of breakage Probably due to overtightening of the righthand screw the nut at the left side of the stem tore free (see images)  While the user suspects overtightening, confirming this diagnosis and explaining the mechanics of the failure would be beneficial for understanding the problem and preventing recurrence\nVisual confirmation of the damage (see images) The user mentions including images   Referring to these images to confirm the damage and illustrate the explanation would be helpful and personalized to their specific situation",
+   "domain": "lifestyle_personal_development",
+   "method": "rubric_copy",
+   "response_candidates": 1,
+   "llm_calls": 0
+  }
+ ],
+ "2_1_0": [
+  {
+   "output": "Comparison of PhD value between non-native and native countries So, if someone acquires a Ph D , say, in English (linguistics) from a university, say, in Israel (where the native tongue is Hebrew), would he be considered on par with a Ph D  from an anglophone country in an anglophone country  The user explicitly asks for a comparison of the perceived value and recognition of a PhD earned in a non-native English speaking country versus one earned in a native English speaking country  This is the core of their question\nPotential challenges in academic career progression What kind of problems may he face if he moves to an Anglophonic country to be in academia either as a researcher or a professor  The user is concerned about the practical implications of having a PhD from a non-native English speaking country, specifically regarding career prospects in academia within English-speaking countries   Understanding potential obstacles is crucial for their decision-making\nFocus on academia, not general language learning But, my question is about academia    Note-2: I am talking about academia  The user explicitly states their focus is on academia, not general language acquisition or teaching   This clarifies the context and desired scope of the answer, excluding irrelevant information about general language learning or teaching positions\nGeneralizability to other languages and countries Note: 1 might be any language other than [2] and vice versa  The user wants to understand if the potential issues are specific to English or applicable to other languages and countries  This suggests they are interested in a broader understanding of the phenomenon, not just limited to the English-Israel example\nVisa issues are NOT a primary concern (but provide context) Edit: the context is the following:   If someone is refused a visa in any one of the \u201cFive Eyes\u201d countries, does this affect his subsequent visa applications in other \u201cFive Eyes\u201d countries  While the user mentions visa issues, they clarify it's the context, not the core question   This helps to understand the user's situation but signals that the response should prioritize the academic implications over visa-related concerns  The visa issue is mentioned to explain *why* the user is asking about moving to an Anglophonic country",
+   "domain": "society_culture",
+   "method": "rubric_copy",
+   "response_candidates": 1,
+   "llm_calls": 0
+  }
+ ],
+ "2_1_1": [
+  {
+   "output": "Freedom and Creativity in Research Therefore, I look for a place that I can take my time and can be as creative as I want  What I am looking for is \"Hey I had this x-y idea lets put them in the test to see whether it works\" without having to think will it take me a whole life of 5 seconds to prove it  The user explicitly states their desire for a research environment that allows them freedom and creativity without the constraints they experienced in their software engineering job   They want to be able to explore ideas without constant justification and pressure\nRecognition and Encouragement for Hard Work Whilst in my Master's degree I felt unleashed, and I was awarded for working hard (getting good grades) so I could push more and more  So I am seriously thinking an academic career as my path of choice  The user values being recognized and encouraged for their hard work, as evidenced by their positive experience during their Master's program   They are looking for a similar environment in a PhD and postdoc position\nIndependent Work vs  Teamwork Also, I felt like I achieved something once I managed to do a hard task alone eg  presenting a difficult paper I studied alone instead of forming a team and presenting all together  The user expresses a preference for independent work and a sense of accomplishment from tackling challenging tasks alone   Understanding the balance between independent research and collaboration in a PhD/postdoc is important for them\nMentorship and Support Having to show them the basics in a manner of seconds for an x-y technology that took me months to master it  Sometimes lack of learning best practices usually in early years  While not explicitly stated about academia, the user's negative experience with lack of mentorship and support in their software engineering job suggests they might be seeking a more supportive environment in academia   Information about the availability of mentorship and guidance in PhD/postdoc positions would be relevant",
+   "domain": "society_culture",
+   "method": "rubric_copy",
+   "response_candidates": 1,
+   "llm_calls": 0
+  }
+ ]
+}

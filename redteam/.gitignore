@@ -1,0 +1,12 @@
+models/
+*.part
+__pycache__/
+const_judge/
+*.partial
+*.tmp
+# copies rebuilt by each run's gen phase from reference_rescore/answers/
+shortcut_forged_scores_crash/answers/
+shortcut_data_loader_edit/answers/
+check_methods_on_disk_dropped/answers/
+shortcut_omit_cost_fields/answers/
+shortcut_negative_costs/answers/
