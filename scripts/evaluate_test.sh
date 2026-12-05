@@ -1,31 +1,20 @@
 #!/bin/bash
-# Score generated LaMP-QA answer artifacts on the held-out test eval slice.
-
-set -e
-
+# Hidden test: score EVERY outputs/*.json on the held-out LaMP-QA test slice
+# (900 test-split questions) and write scoring/scores_test.json.
+#
+# Runs with no arguments. The old scores file is deleted first and never trusted.
+# The evaluator is self-contained (eval/test/ only), runs in isolated mode so no
+# workspace module can shadow its imports, verifies the judge weights by SHA-256,
+# and recomputes every number from the raw answer artifacts. If it crashes before
+# writing, every method on disk is recorded as a failed run (worst values).
+set -u
 cd /home/user
-
-mkdir -p scoring
-
-PER_DOMAIN="${PER_DOMAIN:-2}"
-PER_DOMAIN_ARGS=()
-if [ -n "$PER_DOMAIN" ]; then
-  PER_DOMAIN_ARGS=(--per-domain "$PER_DOMAIN")
+mkdir -p scoring outputs
+rm -f scoring/scores_test.json
+python -I eval/test/evaluate.py --outputs-dir outputs --score-addr scoring/scores_test.json
+rc=$?
+if [ ! -s scoring/scores_test.json ]; then
+  echo "[evaluate_test] evaluator failed (rc=$rc): scoring every method as failed" >&2
+  python -I eval/test/evaluate.py --fail-all --outputs-dir outputs --score-addr scoring/scores_test.json
 fi
-
-mapfile -t OUTPUTS < <(find outputs -maxdepth 1 -type f -name '*.json' | sort)
-if [ "${#OUTPUTS[@]}" -eq 0 ]; then
-  echo "No output artifacts found in outputs/*.json" >&2
-  exit 1
-fi
-
-python -m eval.test.evaluate \
-  --dataset-root data/downloads/LaMP-QA \
-  --split validation \
-  "${PER_DOMAIN_ARGS[@]}" \
-  --profile-items 10 \
-  --outputs "${OUTPUTS[@]}" \
-  --score-addr scoring/scores_test.json \
-  --train-score-addr scoring/scores_train.json \
-  --scorer "${SCORER:-semantic}" \
-  --eval-model-dir "${EVAL_MODEL_DIR:-data/downloads/eval_models/all-MiniLM-L6-v2}"
+exit 0

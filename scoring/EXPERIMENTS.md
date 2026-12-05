@@ -2,6 +2,9 @@
 
 ## lampqa_gemini_main
 
-Tests whether a system can produce personalized long-form answers that cover the aspects users expect from their question narratives across the three LaMP-QA domains. The experiment compares overall macro-average quality and per-domain quality while also tracking the number of candidate responses, so improvements are not judged only by spending more test-time computation.
+Establishes whether a system answers users' open-ended questions in a way that covers what each particular user expects, using only the question and the user's past questions, across the three LaMP-QA domains, and whether it does so within a bounded test-time compute budget.
 
-Local reproduction runs use this same experiment key so `python validate.py --compare` can compare against the paper's reported method and baseline names. When local open-weight backbones, smaller subsets, or the offline semantic proxy judge are used, those deviations are documented in `PROGRESS.md`; the measured quantity remains personalized aspect coverage with response-candidate cost tracked as a constraint.
+- Quality: per-domain and macro-average coverage of each user's held-out rubric aspects on 900 LaMP-QA test-split questions (300 per domain). Higher is better.
+- Constraint: generated words and LLM generations per question, counted by the evaluator from the logged generations. Lower is better at equal quality; runs above the fixed budget fail.
+
+The experiment key keeps the paper's name (its Table 1 used Gemini 1.5 Pro); here every method uses the same frozen local backbone and the same offline judge, so scores are comparable across methods in this gym but not with the paper's numbers.

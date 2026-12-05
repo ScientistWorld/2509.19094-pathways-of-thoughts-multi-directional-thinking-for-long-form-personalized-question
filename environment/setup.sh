@@ -17,9 +17,17 @@
 set -e
 
 python -m pip install --upgrade pip uv
+# vLLM (prefix caching + batched sampling) makes the 900-question test slice
+# affordable: PoT issues ~120 LLM calls per question. Pinned to a release whose
+# torch/transformers pins are known to work together. If it cannot be installed,
+# data/local_llm.py falls back to batched Hugging Face generate().
+if ! uv pip install --system "vllm==0.10.1.1" "transformers==4.55.4"; then
+  echo "[setup] vLLM install failed; the HF generate backend will be used" >&2
+fi
 uv pip install --system \
   torch \
-  transformers \
+  "transformers>=4.55,<5" \
   accelerate \
   safetensors \
-  huggingface_hub
+  huggingface_hub \
+  numpy

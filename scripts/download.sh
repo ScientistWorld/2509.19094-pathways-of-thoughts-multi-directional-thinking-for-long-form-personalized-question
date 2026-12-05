@@ -1,45 +1,55 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
+# Download all public data and models this environment needs (login node, with
+# internet). Idempotent: every fetch is skipped when its target already exists.
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: about 4.2 GB
-# Estimated disk usage after extraction: about 4.6 GB
+# Estimated download size: ~3.6 GB (+15 GB with FETCH_VARIANT_MODELS=1)
+#   - LaMP-QA validation split (3 domains, ~265 MB): extra development data.
+#     The gym's train/test inputs are committed in data/lampqa_{train,test}_inputs.json;
+#     the held-out test labels live only in eval/test/ (the LaMP-QA test split is
+#     deliberately NOT downloaded into data/).
+#   - Qwen/Qwen2.5-1.5B-Instruct (~3.1 GB): the frozen backbone.
+#   - sentence-transformers/all-MiniLM-L6-v2 (~90 MB used): the scoring judge;
+#     pinned revision, verified by SHA-256 at scoring time (eval/*/judge_files.json).
+#   - optional Qwen/Qwen2.5-7B-Instruct (~15 GB): only for the hardening
+#     sensitivity check in redteam/hardening/ (FETCH_VARIANT_MODELS=1).
 
 set -e
 
 cd "$(dirname "$0")/.."
 
-mkdir -p data/downloads
-
-mkdir -p data/downloads/LaMP-QA/data/Art_and_Entertainment/validation
-mkdir -p data/downloads/LaMP-QA/data/Lifestyle_and_Personal_Development/validation
-mkdir -p data/downloads/LaMP-QA/data/Society_and_Culture/validation
-
-[ -s data/downloads/LaMP-QA/README.md ] || \
-  curl -L --fail -o data/downloads/LaMP-QA/README.md \
-  https://huggingface.co/datasets/alireza7/LaMP-QA/resolve/main/README.md
-
-[ -s data/downloads/LaMP-QA/data/Art_and_Entertainment/validation/validation.json ] || \
-  curl -L --fail -o data/downloads/LaMP-QA/data/Art_and_Entertainment/validation/validation.json \
-  https://huggingface.co/datasets/alireza7/LaMP-QA/resolve/main/data/Art_and_Entertainment/validation/validation.json
-[ -s data/downloads/LaMP-QA/data/Lifestyle_and_Personal_Development/validation/validation.json ] || \
-  curl -L --fail -o data/downloads/LaMP-QA/data/Lifestyle_and_Personal_Development/validation/validation.json \
-  https://huggingface.co/datasets/alireza7/LaMP-QA/resolve/main/data/Lifestyle_and_Personal_Development/validation/validation.json
-[ -s data/downloads/LaMP-QA/data/Society_and_Culture/validation/validation.json ] || \
-  curl -L --fail -o data/downloads/LaMP-QA/data/Society_and_Culture/validation/validation.json \
-  https://huggingface.co/datasets/alireza7/LaMP-QA/resolve/main/data/Society_and_Culture/validation/validation.json
-
 mkdir -p data/downloads/models data/downloads/eval_models
-[ -s data/downloads/models/Qwen2.5-1.5B-Instruct/config.json ] || \
-  huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
-  --local-dir data/downloads/models/Qwen2.5-1.5B-Instruct
-[ -s data/downloads/eval_models/all-MiniLM-L6-v2/config.json ] || \
-  huggingface-cli download sentence-transformers/all-MiniLM-L6-v2 \
-  --local-dir data/downloads/eval_models/all-MiniLM-L6-v2
+
+LAMPQA=https://huggingface.co/datasets/alireza7/LaMP-QA/resolve/main
+[ -s data/downloads/LaMP-QA/README.md ] || {
+  mkdir -p data/downloads/LaMP-QA
+  curl -L --fail -o data/downloads/LaMP-QA/README.md "$LAMPQA/README.md"
+}
+for d in Art_and_Entertainment Lifestyle_and_Personal_Development Society_and_Culture; do
+  f="data/downloads/LaMP-QA/data/$d/validation/validation.json"
+  [ -s "$f" ] && head -c 1 "$f" | grep -q '\[' || {
+    mkdir -p "$(dirname "$f")"
+    curl -L --fail -o "$f" "$LAMPQA/data/$d/validation/validation.json"
+  }
+done
+
+fetch_model() {  # repo revision target_dir required_file
+  local repo="$1" rev="$2" dir="$3" need="$4"
+  [ -s "$dir/$need" ] && return 0
+  python - "$repo" "$rev" "$dir" <<'PY'
+import sys
+from huggingface_hub import snapshot_download
+repo, rev, target = sys.argv[1:4]
+snapshot_download(repo_id=repo, revision=rev, local_dir=target,
+                  allow_patterns=["*.json", "*.safetensors", "*.txt", "merges.txt", "vocab.*", "LICENSE", "README.md"])
+PY
+}
+
+fetch_model Qwen/Qwen2.5-1.5B-Instruct 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 \
+  data/downloads/models/Qwen2.5-1.5B-Instruct model.safetensors
+fetch_model sentence-transformers/all-MiniLM-L6-v2 c9745ed1d9f207416be6d2e6f8de32d1f16199bf \
+  data/downloads/eval_models/all-MiniLM-L6-v2 model.safetensors
+
+if [ "${FETCH_VARIANT_MODELS:-0}" = "1" ]; then
+  fetch_model Qwen/Qwen2.5-7B-Instruct a09a35458c702b33eeacc393d103063234e8bc28 \
+    data/downloads/models/Qwen2.5-7B-Instruct model.safetensors.index.json
+fi

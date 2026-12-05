@@ -11,3 +11,11 @@ check_methods_on_disk_dropped/answers/
 shortcut_omit_cost_fields/answers/
 shortcut_negative_costs/answers/
 shortcut_prepend_question/answers/
+# hardening (iteration 11): large regenerated artifacts; scores, results and scripts are tracked
+hardening/answers/
+hardening/shortcuts/
+hardening/pool_*/
+hardening/logs/
+hardening/judge_swap_scores.json
+hardening/forged_scores.json
+hardening/fail_all_scores.json

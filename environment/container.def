@@ -42,9 +42,10 @@ From: python:3.11-slim
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
-        tmux nano vim-tiny less curl wget git && \
+        tmux nano vim-tiny less curl wget git gcc libc6-dev && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
     rm -rf /var/lib/apt/lists/*
+    # gcc/libc6-dev: Triton (used by vLLM/torch kernels) JIT-compiles a small C launcher.
 
     # If using the CUDA base image (which lacks Python), uncomment:
     # apt-get update && apt-get install -y --no-install-recommends \

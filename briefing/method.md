@@ -2,16 +2,23 @@
 
 ## Key Contribution
 
-Pathways of Thoughts is an inference-stage strategy for personalized long-form QA. It requires no task-specific fine-tuning and is meant to work with a frozen backbone LLM.
+Pathways of Thoughts (PoT) is an inference-stage strategy for personalized long-form QA. It needs no fine-tuning and works with a frozen backbone LLM.
 
-## Approach
+## Approach (as implemented in `method/pot.py`, prompts in `method/prompts.py`)
 
-The method models thinking as an MDP. For each pathway, the LLM starts from a textual state containing the current question, user profile, and action definitions. At each step it selects and executes one cognitive action: plan, check personalization, personalize, reason, clarify, summarize, answer, revise, or finalize. The action output is appended to the state. Multiple pathways are generated, important user aspects are extracted from the profile, and a Mixture-of-N prompt combines candidate responses into one final answer.
+- Thinking is an MDP in which the same LLM is the agent (chooses the next cognitive action) and the environment (executes it). Actions: answer, checkPersonalization, personalize, plan, reason, clarify, summarize, revise, finalize (paper Figure 2 definitions).
+- The state is the conversation: s_0 is the Figure 2 prompt (instructions, action definitions, profile, question); s_{t+1} = s_t ; a_p ; a_t ; y_t where a_p is the Figure 7 action-selection prompt listing the valid actions and the model's JSON reply holds the chosen action and its output. Step 0 may only plan; revise is valid only after an answer. A pathway stops at finalize or after T = 8 steps.
+- Multi-directional thinking (Planning Action Variation): N = 16 pathways whose planning step is sampled at tau = 0.9; every other step uses nucleus sampling at tau = 0.1. Context length 32k.
+- Aggregation: important aspects of the user are extracted from the profile (Figure 8) and the N pathway responses are combined with Mixture-of-N (Figure 10). Best-of-N (Figure 9) is the ablation.
+- Everything is batched step-synchronously over pathways and questions with fixed per-request seeds (vLLM with prefix caching; Hugging Face generate as fallback).
 
 ## Main Claims
 
-The paper claims that this multi-directional inference procedure improves personalized aspect coverage over in-context personalization, CoT personalization, multi-sample best-of/mix baselines, and Tree of Thoughts. It also claims that more pathways improve performance with diminishing returns, and that Mixture-of-N aggregation is stronger than Best-of-N.
+PoT covers more personalized aspects than in-context personalization, CoT personalization and multi-sample Best-of-32 / Mixture-of-32 baselines at comparable compute (Table 1: 0.444 vs 0.401 for the best baseline with Gemini 1.5 Pro). More pathways help with diminishing returns; Mixture-of-N beats Best-of-N; a single pathway (N = 1) already beats CoT.
 
-## Reproduction Deviation
+## Reproduction Deviations
 
-The paper used Gemini 1.5 Pro for generation and judging. This workspace uses local Qwen2.5-1.5B-Instruct for generation and a deterministic local rubric-overlap evaluator so jobs can run without paid APIs or internet access on compute nodes.
+- Backbone: Qwen2.5-1.5B-Instruct (bf16) instead of Gemini 1.5 Pro / GPT-4o-mini.
+- Judge: offline all-MiniLM-L6-v2 sentence-similarity rubric judge (0/0.5/1 per aspect, first 200 answer words) instead of the Gemini rubric judge.
+- Test set: 900 questions sampled from the LaMP-QA test split (300 per domain) instead of all 2,830.
+- Generation limits: 512 new tokens per thinking step and for aspect extraction, 1,024 for the final aggregation.

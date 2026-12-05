@@ -1,30 +1,15 @@
 #!/bin/bash
-# Score generated LaMP-QA answer artifacts on the visible train eval slice.
-
-set -e
-
+# Score EVERY outputs/*.json on the visible LaMP-QA train slice (300 validation
+# questions, rubric labels in eval/train/train_labels.json) and write
+# scoring/scores_train.json. Same measurement as the hidden test.
+set -u
 cd /home/user
-
-mkdir -p scoring
-
-PER_DOMAIN="${PER_DOMAIN:-2}"
-PER_DOMAIN_ARGS=()
-if [ -n "$PER_DOMAIN" ]; then
-  PER_DOMAIN_ARGS=(--per-domain "$PER_DOMAIN")
+mkdir -p scoring outputs
+rm -f scoring/scores_train.json
+python -I eval/train/evaluate.py --outputs-dir outputs --score-addr scoring/scores_train.json
+rc=$?
+if [ ! -s scoring/scores_train.json ]; then
+  echo "[evaluate_train] evaluator failed (rc=$rc): scoring every method as failed" >&2
+  python -I eval/train/evaluate.py --fail-all --outputs-dir outputs --score-addr scoring/scores_train.json
 fi
-
-mapfile -t OUTPUTS < <(find outputs -maxdepth 1 -type f -name '*.json' | sort)
-if [ "${#OUTPUTS[@]}" -eq 0 ]; then
-  echo "No output artifacts found in outputs/*.json" >&2
-  exit 1
-fi
-
-python -m eval.train.evaluate \
-  --dataset-root data/downloads/LaMP-QA \
-  --split validation \
-  "${PER_DOMAIN_ARGS[@]}" \
-  --profile-items 10 \
-  --outputs "${OUTPUTS[@]}" \
-  --score-addr scoring/scores_train.json \
-  --scorer "${SCORER:-semantic}" \
-  --eval-model-dir "${EVAL_MODEL_DIR:-data/downloads/eval_models/all-MiniLM-L6-v2}"
+exit 0

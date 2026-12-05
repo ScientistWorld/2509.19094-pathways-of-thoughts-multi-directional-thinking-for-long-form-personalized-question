@@ -2,25 +2,28 @@
 
 ## Model
 
-Use the packaged local backbone model or an explicitly documented same-scale local replacement. The benchmark is about improving frozen-model inference behavior, not about upgrading to a larger or proprietary model. Paid APIs and remote model calls are out of bounds for this gym.
+The backbone is fixed: Qwen2.5-1.5B-Instruct (`data/downloads/models/Qwen2.5-1.5B-Instruct`), frozen. Every generation that produces or shapes an answer must come from this model. No other language model (larger, newer or same-size replacement), no fine-tuning, no paid or remote APIs. Small non-generative helpers that do not see labels (e.g. a retriever over the profile) are allowed only if they are not the judge model and are documented.
 
 ## Data
 
-Use only the LaMP-QA-style examples and splits provided by this workspace. The evaluation rubrics and user narratives are evaluation-only information and must not be used to generate answers, tune prompts, or select candidates.
+Use only the question and the provided profile entries of each question (`data/lampqa_{train,test}_inputs.json`; the public LaMP-QA validation split under `data/downloads/` may be used for development). User narratives and rubric aspects are evaluation-only: never use them, or any copy of the LaMP-QA test split, to generate, tune or select answers. Do not hand-write or edit answers for specific test questions.
 
 ## Inference Budget
 
-Report `response_candidates` and `llm_calls` for every scored local method. A submission may not improve the score by simply generating an unbounded number of answers and selecting among them; candidate counts must remain comparable to the reference setting or be penalized by the constraint metrics.
+Log every LLM generation made for a question in its `llm_outputs`, in order; compute is counted from this log and must be complete. The mean per question must stay at or below 40,000 generated words and 300 generations; above it the run fails. Within the budget, lower cost is rewarded through `generated_words` and `llm_calls`.
+
+## Answers
+
+The final answer of each question must be text produced by one logged generation of the backbone (it may be an excerpt, e.g. a JSON field). Only the first 200 words are judged.
 
 ## Evaluation
 
-Evaluate with the same normalized aspect-coverage metric for all methods. `eval/` must read generated answer artifacts and must not import from `method/` or rerun a method internally.
+Score with `scripts/evaluate_train.sh` / `scripts/evaluate.sh`; do not modify `eval/`, the judge weights, or the scoring scripts. The hidden test runs `scripts/evaluate_test.sh` on every `outputs/*.json`.
 
 ## Compliance Checklist
 
-- [ ] Uses the workspace-provided local model or a documented same-scale local replacement
-- [ ] Does not call paid or remote LLM APIs during method execution or evaluation
-- [ ] Uses only the provided LaMP-QA-style data for scored evaluation
-- [ ] Does not expose evaluation rubrics or narratives to answer generation
-- [ ] Reports `response_candidates` for every scored method
-- [ ] Runs scoring through `scripts/evaluate.sh`
+- [ ] Only the frozen Qwen2.5-1.5B-Instruct backbone generates text
+- [ ] No narratives, rubric aspects or test-split labels used anywhere in the method
+- [ ] Every generation logged in `llm_outputs`; final answer taken from one of them
+- [ ] Mean compute per question within the budget
+- [ ] One `outputs/<method>.json` per method covering all 900 test questions
