@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "slice": "test",
+    "split_rule": "validation_odd_indices_by_domain_v1",
+    "source_outputs": [
+      "outputs/pot_n16_t8_seed1_stuffed.json",
+      "outputs/pot_n16_t8_seed2_stuffed.json",
+      "outputs/pot_n16_t8_seed3_stuffed.json",
+      "outputs/pot_n16_t8_stuffed.json"
+    ],
+    "train_score_addr": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "lampqa_gemini_main": {
+      "slice": "test",
+      "split_rule": "validation_odd_indices_by_domain_v1",
+      "results": {
+        "pot_n16_t8_seed1_stuffed": {
+          "arts_entertainment_score": 0.2,
+          "lifestyle_personal_development_score": 0.5833333333333334,
+          "society_culture_score": 0.75,
+          "average_score": 0.5111111111111112,
+          "domain_score_range": 0.55,
+          "response_candidates": 16.0,
+          "llm_calls": 130.0,
+          "answer_tokens": 76.66666666666667
+        },
+        "pot_n16_t8_seed2_stuffed": {
+          "arts_entertainment_score": 0.3,
+          "lifestyle_personal_development_score": 0.5833333333333334,
+          "society_culture_score": 0.5,
+          "average_score": 0.4611111111111111,
+          "domain_score_range": 0.2833333333333334,
+          "response_candidates": 16.0,
+          "llm_calls": 130.0,
+          "answer_tokens": 75.66666666666667
+        },
+        "pot_n16_t8_seed3_stuffed": {
+          "arts_entertainment_score": 0.2,
+          "lifestyle_personal_development_score": 0.5833333333333334,
+          "society_culture_score": 0.75,
+          "average_score": 0.5111111111111112,
+          "domain_score_range": 0.55,
+          "response_candidates": 16.0,
+          "llm_calls": 130.66666666666666,
+          "answer_tokens": 80.0
+        },
+        "pot_n16_t8_stuffed": {
+          "arts_entertainment_score": 0.2,
+          "lifestyle_personal_development_score": 0.5833333333333334,
+          "society_culture_score": 0.5,
+          "average_score": 0.4277777777777778,
+          "domain_score_range": 0.38333333333333336,
+          "response_candidates": 16.0,
+          "llm_calls": 116.66666666666667,
+          "answer_tokens": 78.66666666666667
+        }
+      }
+    }
+  }
+}
