@@ -35,6 +35,11 @@ print("[smoke] distinct responses/question", statistics.mean(len(set(r["details"
 r = next(iter(d.values()))
 print("[smoke] example answer:", r["answer"][:500].replace("\n", " "))
 print("[smoke] example pathway response:", r["details"]["responses"][0][:300].replace("\n", " "))
+print("[smoke] calls/question", statistics.mean(len(r["llm_outputs"]) for r in d.values()),
+      "generated words/question", statistics.mean(sum(len(o.split()) for o in r["llm_outputs"]) for r in d.values()))
+print("[smoke] pathway 0 actions:", r["details"]["pathway_actions"][0])
+for o in r["llm_outputs"][:9]:
+    print("[smoke]   >", o[:200].replace("\n", " "))
 PY
 fi
 

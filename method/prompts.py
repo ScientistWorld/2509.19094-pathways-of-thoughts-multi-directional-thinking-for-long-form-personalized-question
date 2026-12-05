@@ -115,6 +115,19 @@ Your output for selecting an action should be a valid JSON, enclosed in {JSON_FE
 - actionOutput: a json representing the output of the action based on the defined output format for the selected action."""
 
 
+SELECTION_SUFFIX = "\n\nFirst select the action (Algorithm 1, line 8). Reply with the name of the selected action only."
+
+
+def action_execution_prompt(action: str) -> str:
+    """Executing the selected action a_t (Algorithm 1, line 9): its Figure 2 definition and output format."""
+    spec = ACTIONS[action]
+    return f"""# Selected action: {action}
+Now perform the selected action. {spec['definition']}
+## Output format:
+You should generate a valid JSON, enclosed in {JSON_FENCE} block, with the following fields:
+{spec['output']}"""
+
+
 def important_aspects_prompt(profile_text: str) -> str:
     """Figure 8: extract the aspects important to the user from the profile."""
     return f"""You are a personalized search assistant with great rating capabilities. Your task is to look at the previous questions and post details of a user, and infer what are the aspects that is important for the user and the user expect to see them in a response to their query.

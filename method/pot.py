@@ -2,28 +2,31 @@
 
 For every question, N thinking pathways are run as MDPs in which the same LLM
 is the agent (selects the next cognitive action) and the environment (executes
-it). The state is a growing text that concatenates the model's inputs,
-decisions and outputs:
+it). Each step follows Algorithm 1 lines 6-10 with two LLM calls:
 
-    s_0     = initial_state(x_u, P_u)                        (Figure 2)
-    s_{t+1} = s_t ; a_p ; a_t ; y_t                           (Algorithm 1, line 10)
+    A_{s_t} = possible_actions(s_t, t)                             (line 6)
+    a_p     = action_selection_prompt(s_t, A_{s_t})   (Figure 7)   (line 7)
+    a_t     = pi(s_t ; a_p)        the agent selects an action     (line 8)
+    y_t     = pi(s_t ; a_p ; a_t)  the environment executes it     (line 9)
+    s_{t+1} = s_t ; a_p ; a_t ; y_t                                 (line 10)
 
-where a_p is the action-selection step (valid actions A_{s_t}, Figure 7) and the
-model's JSON reply holds both the chosen action a_t and its output y_t. The
-prompt at step t is s_t followed by the full Figure 7 instructions; the history
-keeps, per step, the valid actions and the model's reply. (Rendering earlier
-steps as chat turns made the 1.5B backbone copy its previous reply verbatim.)
+with s_0 the Figure 2 prompt (instructions, action definitions, profile,
+question). The state is one growing text: per step it records the valid
+actions, the selected action and the action output. The selection a_t is
+decoded constrained to A_{s_t}; when A_{s_t} has a single action no selection
+call is needed. (Rendering earlier steps as chat turns, or selecting and
+executing in one free-form reply, made the 1.5B backbone copy its previous
+reply verbatim and pick actions outside A_{s_t}.)
 
 possible_actions(s_t, t): step 0 may only ``plan`` (paper); ``revise`` is only
 valid after an ``answer`` (paper). For the small backbone we additionally
 (i) do not offer ``plan`` again after step 0 and do not offer the action taken
 at the previous step (``reason`` excepted, it targets a new aspect each time),
-because otherwise the model repeats one action until T; and (ii) offer only
-``finalize`` at the last step t = T-1, so that every pathway contributes its
-finalized response to R_PoT. A pathway ends when the model finalizes.
+and (ii) offer only ``finalize`` at the last step t = T-1, so that every pathway
+contributes its finalized response to R_PoT. A pathway ends when it finalizes.
 
 Multi-directional thinking uses Planning Action Variation: the planning step of
-every pathway is sampled at tau=0.9, all other steps at tau=0.1 (nucleus
+every pathway is sampled at tau=0.9, all other calls at tau=0.1 (nucleus
 sampling, top-p 0.95). Finally the important aspects I_u are extracted from the
 profile (Figure 8) and the responses are aggregated with Mixture-of-N (Figure
 10, the paper's default) or Best-of-N (Figure 9).
@@ -47,6 +50,8 @@ from data.lampqa import load_split, profile_to_text
 from data.local_llm import GenRequest, LocalLLM, extract_json, json_string_field, stable_seed
 from method.prompts import (
     ACTIONS,
+    SELECTION_SUFFIX,
+    action_execution_prompt,
     action_selection_prompt,
     best_of_n_prompt,
     important_aspects_prompt,
@@ -86,7 +91,7 @@ class PotConfig:
     detailed_mix: bool = False           # hardening variant: mixture asked for ~200-word answers
     reuse_pathways: str = ""             # artifact whose pathways/aspects are reused (aggregation ablations)
     limit_per_domain: int = 0            # >0: only the first k questions per domain (smoke tests)
-    version: str = "text_state_v2"       # bump when the pathway procedure changes (cache key)
+    version: str = "two_call_v3"       # bump when the pathway procedure changes (cache key)
     splits: list[str] = field(default_factory=lambda: ["train", "test"])
     output: str = ""
 
@@ -117,7 +122,7 @@ def normalize_action(raw: Any) -> str:
 
 
 def parse_step(text: str, actions: list[str]) -> tuple[str, str]:
-    """Return (action, answer text or "") for one pathway step."""
+    """Return (action, answer text or "") for a one-call step reply {action, reason, actionOutput}."""
     parsed = extract_json(text)
     if isinstance(parsed, list):
         parsed = next((x for x in parsed if isinstance(x, dict)), {})
@@ -128,28 +133,32 @@ def parse_step(text: str, actions: list[str]) -> tuple[str, str]:
         action = actions[0]
     if action not in actions:
         return "invalid", ""
-    answer = ""
-    if action in ("answer", "revise", "finalize"):
-        out = parsed.get("actionOutput")
-        if isinstance(out, str) and out.strip():
-            answer = out.strip()
-        elif isinstance(out, dict):
-            for key in ANSWER_KEYS:
-                if isinstance(out.get(key), str) and out[key].strip():
-                    answer = out[key].strip()
-                    break
-        if not answer:
-            for key in ANSWER_KEYS:
-                if isinstance(parsed.get(key), str) and parsed[key].strip():
-                    answer = parsed[key].strip()
-                    break
-        if not answer:
-            for key in ("personalizedAnswer", "revised"):
-                rec = json_string_field(text, key)
-                if rec and rec.strip():
-                    answer = rec.strip()
-                    break
-    return action, answer
+    return action, execution_answer(action, text)
+
+
+def execution_answer(action: str, text: str) -> str:
+    """Answer text carried by the output of an answer / revise / finalize action ("" otherwise)."""
+    if action not in ("answer", "revise", "finalize"):
+        return ""
+    parsed = extract_json(text)
+    if isinstance(parsed, list):
+        parsed = next((x for x in parsed if isinstance(x, dict)), {})
+    if not isinstance(parsed, dict):
+        parsed = {}
+    candidates = [parsed]
+    if isinstance(parsed.get("actionOutput"), dict):
+        candidates.insert(0, parsed["actionOutput"])
+    elif isinstance(parsed.get("actionOutput"), str) and parsed["actionOutput"].strip():
+        return parsed["actionOutput"].strip()
+    for obj in candidates:
+        for key in ANSWER_KEYS:
+            if isinstance(obj.get(key), str) and obj[key].strip():
+                return obj[key].strip()
+    for key in ("personalizedAnswer", "revised", "answer"):
+        rec = json_string_field(text, key)
+        if rec and rec.strip():
+            return rec.strip()
+    return ""
 
 
 def final_answer_from(text: str) -> str:
@@ -190,27 +199,46 @@ def run_pathways(llm: LocalLLM, examples: list[dict[str, Any]], cfg: PotConfig) 
         active = [pw for pw in pathways if not pw.done]
         if not active:
             break
-        requests, step_actions = [], []
+        acts_of, prefix_of = {}, {}
         for pw in active:
             acts = valid_actions(step, cfg.max_steps, pw.answered, pw.actions[-1] if pw.actions else "")
-            content = pw.state + ("" if pw.actions else " none yet.") + "\n\n" + action_selection_prompt(acts)
-            temp = cfg.plan_temperature if (step == 0 and cfg.pathways > 1) else cfg.temperature
-            requests.append(GenRequest([{"role": "user", "content": content}], temperature=temp, top_p=cfg.top_p,
-                                       max_tokens=cfg.step_max_tokens,
-                                       seed=stable_seed(cfg.seed, pw.qid, pw.index, step)))
-            step_actions.append(acts)
-        outs = llm.generate(requests)
-        for pw, acts, out in zip(active, step_actions, outs):
+            acts_of[id(pw)] = acts
+            prefix_of[id(pw)] = (pw.state + ("" if pw.actions else " none yet.") + "\n\n"
+                                 + action_selection_prompt(acts))
+        # line 8: the agent selects a_t (constrained to A_{s_t}; skipped when only one action is valid)
+        sel = [pw for pw in active if len(acts_of[id(pw)]) > 1]
+        sel_outs = llm.generate([
+            GenRequest([{"role": "user", "content": prefix_of[id(pw)] + SELECTION_SUFFIX}],
+                       temperature=cfg.temperature, top_p=cfg.top_p, max_tokens=16,
+                       seed=stable_seed(cfg.seed, pw.qid, pw.index, step, "select"), choices=acts_of[id(pw)])
+            for pw in sel])
+        chosen = {id(pw): acts_of[id(pw)][0] for pw in active}
+        for pw, out in zip(sel, sel_outs):
             pw.outputs.append(out)
-            action, answer = parse_step(out, acts)
-            pw.actions.append(action)
-            pw.state += (f"\n\n## Step {step + 1}\nValid actions: {', '.join(acts)}\n"
-                         f"Selected action: {action}\nYour output:\n{out.strip()}")
-            if action == "answer":
+            chosen[id(pw)] = out if out in acts_of[id(pw)] else acts_of[id(pw)][0]
+        # line 9: the environment executes a_t
+        exec_reqs = []
+        for pw in active:
+            a = chosen[id(pw)]
+            temp = cfg.plan_temperature if (a == "plan" and step == 0 and cfg.pathways > 1) else cfg.temperature
+            exec_reqs.append(GenRequest(
+                [{"role": "user", "content": prefix_of[id(pw)] + "\n\n" + action_execution_prompt(a)}],
+                temperature=temp, top_p=cfg.top_p, max_tokens=cfg.step_max_tokens,
+                seed=stable_seed(cfg.seed, pw.qid, pw.index, step)))
+        exec_outs = llm.generate(exec_reqs)
+        # line 10: s_{t+1} = s_t ; a_p ; a_t ; y_t
+        for pw, out in zip(active, exec_outs):
+            a = chosen[id(pw)]
+            pw.outputs.append(out)
+            pw.actions.append(a)
+            answer = execution_answer(a, out)
+            pw.state += (f"\n\n## Step {step + 1}\nValid actions: {', '.join(acts_of[id(pw)])}\n"
+                         f"Selected action: {a}\nAction output:\n{out.strip()}")
+            if a == "answer":
                 pw.answered = True
             if answer:
                 pw.last_answer = answer
-            if action == "finalize":
+            if a == "finalize":
                 pw.final = answer or pw.last_answer
                 pw.done = True
     grouped: dict[str, list[Pathway]] = {ex["id"]: [] for ex in examples}
@@ -239,7 +267,7 @@ def run_chunk(llm: LocalLLM, examples: list[dict[str, Any]], cfg: PotConfig,
             reqs = []
             for ex in missing:
                 msgs = [{"role": "user", "content": initial_state(ex["question"], profile_to_text(ex["profile"]))
-                         + "\n\n" + action_selection_prompt(["answer"])}]
+                         + "\n\n" + action_selection_prompt(["answer"]) + "\n\n" + action_execution_prompt("answer")}]
                 reqs.append(GenRequest(msgs, temperature=cfg.temperature, top_p=cfg.top_p,
                                        max_tokens=cfg.final_max_tokens, seed=stable_seed(cfg.seed, ex["id"], "forced")))
             for ex, out in zip(missing, llm.generate(reqs)):

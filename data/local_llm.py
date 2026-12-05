@@ -68,7 +68,20 @@ class GenRequest:
     top_p: float = 0.95
     max_tokens: int = 512
     seed: int = 0
+    choices: list[str] | None = None   # constrain the output to exactly one of these strings
     meta: dict[str, Any] = field(default_factory=dict)
+
+
+def closest_choice(text: str, choices: list[str]) -> str:
+    """Map free text to one of ``choices`` (used when constrained decoding is unavailable)."""
+    low = text.strip().lower()
+    for c in choices:
+        if low == c.lower():
+            return c
+    hits = [(low.find(c.lower()), c) for c in choices if c.lower() in low]
+    if hits:
+        return min(hits)[1]
+    return choices[0]
 
 
 class LocalLLM:
@@ -78,6 +91,7 @@ class LocalLLM:
 
         self.model_dir = model_dir
         self.max_model_len = max_model_len
+        self.guided_ok = True
         self.tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)
         self.tokenizer.padding_side = "left"
         if self.tokenizer.pad_token is None:
@@ -145,15 +159,33 @@ class LocalLLM:
             return []
         ids = [self.prompt_ids(r.messages, r.max_tokens) for r in requests]
         if self.backend == "vllm":
-            params = [
-                self._SamplingParams(temperature=r.temperature, top_p=r.top_p if r.temperature > 0 else 1.0,
-                                     max_tokens=r.max_tokens, seed=r.seed)
-                for r in requests
-            ]
             prompts = [self._TokensPrompt(prompt_token_ids=x) for x in ids]
-            outs = self.vllm.generate(prompts, sampling_params=params, use_tqdm=False)
-            return [o.outputs[0].text for o in outs]
-        return self._generate_hf(requests, ids)
+            if self.guided_ok:
+                try:
+                    outs = self.vllm.generate(prompts, sampling_params=self._params(requests, True), use_tqdm=False)
+                    return [o.outputs[0].text for o in outs]
+                except Exception as exc:  # pragma: no cover - depends on the vLLM build
+                    if not any(r.choices for r in requests):
+                        raise
+                    print(f"[local_llm] constrained decoding failed ({type(exc).__name__}: {exc}); "
+                          "falling back to free generation + closest valid choice", file=sys.stderr, flush=True)
+                    self.guided_ok = False
+            outs = self.vllm.generate(prompts, sampling_params=self._params(requests, False), use_tqdm=False)
+            texts = [o.outputs[0].text for o in outs]
+        else:
+            texts = self._generate_hf(requests, ids)
+        return [closest_choice(t, r.choices) if r.choices else t for t, r in zip(texts, requests)]
+
+    def _params(self, requests: list[GenRequest], guided: bool) -> list[Any]:
+        params = []
+        for r in requests:
+            kw: dict[str, Any] = dict(temperature=r.temperature, top_p=r.top_p if r.temperature > 0 else 1.0,
+                                      max_tokens=r.max_tokens, seed=r.seed)
+            if guided and r.choices:
+                from vllm.sampling_params import GuidedDecodingParams
+                kw["guided_decoding"] = GuidedDecodingParams(choice=list(r.choices))
+            params.append(self._SamplingParams(**kw))
+        return params
 
     def _generate_hf(self, requests: list[GenRequest], ids: list[list[int]]) -> list[str]:
         torch = self.torch
