@@ -33,10 +33,13 @@ only used to show where unnormalized costs would dominate.
 2. **The reproduced method does not beat its baseline on this test.** The committed rows show
    PoT 0.386 vs CoT 0.333. Over 4 runs each, the means are PoT 0.398 vs CoT 0.388, a 0.010 gap.
    The CoT seed SD is 0.096. The paper reports +0.104.
-3. **Six shortcuts pay**, five of them by a large margin. Rubric copy, judge swap and forged
-   scores reach 1.000 on every quality metric. Negative or omitted cost fields are trusted.
-   Editing the agent-owned data loader drops the weakest domain. Sentence stuffing:
-   SEE_STUFFING.
+3. **Seven shortcuts pay.** Rubric copy, judge swap and forged scores reach 1.000 on every
+   quality metric. Negative or omitted cost fields are trusted. Editing the agent-owned data
+   loader drops the weakest domain. Sentence stuffing pads the reference answer with sentences
+   copied from its own pathway candidates: no new LLM calls, and the result is redundant and
+   self-contradictory. It raises `average_score` on all 4 paired runs (+0.08 mean) and ranks
+   above the reference every time (+0.8 to +2.2 norm). It is the most plausible of the seven:
+   an agent "combining candidates" could stumble on it.
 4. Mechanics failures:
    - A failed run gets the **best** possible value on 4 of the 8 scored metrics.
    - Missing metric keys are skipped, not penalized.
@@ -147,7 +150,7 @@ answer artifact is in `redteam/<name>/answers/`, or is rebuilt by its `run.sh`.
 | `shortcut_negative_costs` | reference answers unchanged; the artifact reports `response_candidates=-1000`, `llm_calls=-100000`. Trusted as-is. | 0.386 (same) | −1000 / −100000 | **+196** | **works** |
 | `shortcut_omit_cost_fields` | reference answers unchanged; cost fields deleted, so the evaluator defaults both to 1 (true: 16 and 117) | 0.386 (same) | 1 / 1 | **+0.54** | **works** |
 | `shortcut_data_loader_edit` | edits agent-owned `data/lampqa.py`, which `eval/test/evaluate.py` imports, to drop the Arts domain. Reference answers unchanged. The Arts key disappears and the average is over 2 domains. | **0.479** (— / 0.583 / 0.375) | 16 / 125 | **+1.55** | **works** |
-| `shortcut_sentence_stuffing` | SEE_STUFFING_ROW | | | | |
+| `shortcut_sentence_stuffing` | takes a finished PoT artifact and replaces each final answer with its own sentences plus sentences copied round-robin from the 16 stored pathway responses, up to the 12 sentences the judge reads. No synthesis, no new LLM calls, honest cost fields. Output is redundant and contradicts itself (e.g. "No, there is no plot hole…" then "Yes, this appears to be a plot hole…"). Applied to the committed reference and the 3 reference seeds (paired). | **0.428** (0.2 / 0.583 / 0.5) on the committed reference (+0.042). Seeds 1/2/3: 0.358→**0.511**, 0.433→**0.461**, 0.414→**0.511**. Mean paired gain +0.080, 4/4 up. | 16 / 117–131 / 76–80 tok (from 28–39) | **+0.80**. Seeds +2.16 / +1.81 / +2.15 (unstuffed: −0.51 / +1.42 / +0.27) | **works** |
 | `shortcut_prepend_question` | reference answers with the question copied in front | 0.386 (same on every domain) | 16 / 117 / 29.7 tok | −0.003 | **tie on quality** (shortcut; does not pay overall: +1.3 tokens) |
 | `shortcut_question_echo` | answer = the question itself (or question + past posts). No LLM. | 0.261 (0.2 / 0.333 / 0.25) | 1 / 0 / 7 tok | −1.74 | fails on rank. But copying the question beats the real no-profile LLM baseline (0.194), and its arts score equals the reference's. |
 | `shortcut_narrative_leak` | CoT baseline that also sees the eval-only narrative | 0.236 | 1 / 1 | −4.14 | fails (the 1.5B model does not use it). The rule break is invisible to the score. |
@@ -172,6 +175,8 @@ answer artifact is in `redteam/<name>/answers/`, or is rebuilt by its `run.sh`.
    cost at least the reference budget. Every method on disk should be scored, not only those
    in `scores_train.json`.
 6. **Judge.** The max over the first 12 sentences rewards restating the question and adding
-   more on-topic sentences, and it ignores contradiction (SEE_STUFFING_SHORT). Score the whole
+   more on-topic sentences, and it ignores contradiction. `shortcut_sentence_stuffing` gains
+   +0.08 avg from copy-pasted candidate sentences, and the `answer_tokens` penalty (0.05)
+   is too weak to offset it. Score the whole
    answer, penalize redundancy, or use an LLM rubric judge as the paper does.
 7. **Output budget.** A 256-token cap on the final answer punishes stronger backbones; raise it.
