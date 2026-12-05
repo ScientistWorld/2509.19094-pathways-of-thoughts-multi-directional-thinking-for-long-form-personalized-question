@@ -1,2 +1,2 @@
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 16392.70it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:  34%|███▍      | 35/103 [00:00<00:00, 313.16it/s]Loading weights:  65%|██████▌   | 67/103 [00:00<00:00, 270.88it/s]Loading weights:  92%|█████████▏| 95/103 [00:00<00:00, 242.41it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 274.27it/s]
 evaluate_train.sh rc=0

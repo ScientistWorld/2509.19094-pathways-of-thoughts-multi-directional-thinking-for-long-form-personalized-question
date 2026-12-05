@@ -3,7 +3,8 @@
     "slice": "test",
     "split_rule": "validation_odd_indices_by_domain_v1",
     "source_outputs": [
-      "outputs/pot_n16_t8_qwen7b.json"
+      "outputs/pot_n16_t8_qwen7b.json",
+      "outputs/pot_n16_t8_qwen7b_mix1024.json"
     ],
     "train_score_addr": "scoring/scores_train.json"
   },
@@ -21,6 +22,16 @@
           "response_candidates": 16.0,
           "llm_calls": 85.33333333333333,
           "answer_tokens": 35.666666666666664
+        },
+        "pot_n16_t8_qwen7b_mix1024": {
+          "arts_entertainment_score": 0.2,
+          "lifestyle_personal_development_score": 0.5,
+          "society_culture_score": 0.625,
+          "average_score": 0.44166666666666665,
+          "domain_score_range": 0.425,
+          "response_candidates": 16.0,
+          "llm_calls": 85.33333333333333,
+          "answer_tokens": 66.33333333333333
         }
       }
     }
