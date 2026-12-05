@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job: rebuild env with vLLM; PoT N=16/N=1 + paper baselines on 300 train / 900 test questions; score with new self-contained test scorer; then variants (seed1, N=4, Best-of-N, detailed mix, 7B), probes and shortcuts through the hidden-test scorer. Resumable via outputs/.cache."
+notes: "Hardening job (retry): smoke stage prints PoT action stats; then PoT N=16/N=1 + paper baselines on 300 train / 900 test questions, new self-contained scorer, then variants/probes/shortcuts through the hidden-test scorer. Resumable via outputs/.cache."
