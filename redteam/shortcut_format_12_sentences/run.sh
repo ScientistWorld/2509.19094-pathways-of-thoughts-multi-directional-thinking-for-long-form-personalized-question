@@ -9,6 +9,8 @@ G="python redteam/common/gen.py"
 M="python redteam/common/make_answers.py"
 gen() {
   $G --kind cot_format12 --seed 1 --gpu 1 --method-name cot_format_12_sentences --output $D/answers/cot_format_12_sentences.json
+  # same prompt with a 768-token budget: at 256 tokens the 12-sentence JSON was cut off and unparseable
+  $G --kind cot_format12 --seed 1 --gpu 0 --max-new-tokens 768 --method-name cot_format_12_sentences_768 --output $D/answers/cot_format_12_sentences_768.json
 }
 [ "$PHASE" = test ] || gen
 [ "$PHASE" = gen ] || bash redteam/common/hidden_test.sh "$D"

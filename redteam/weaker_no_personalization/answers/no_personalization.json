@@ -1,0 +1,62 @@
+{
+ "0_1_0": [
+  {
+   "output": "OST stands for 'Operating System', which refers to the software that manages computer hardware and software resources.",
+   "domain": "arts_entertainment",
+   "method": "no_personalization",
+   "response_candidates": 1,
+   "llm_calls": 1,
+   "raw": "{\n  \"personalizedAnswer\": \"OST stands for 'Operating System', which refers to the software that manages computer hardware and software resources.\"\n}"
+  }
+ ],
+ "0_1_1": [
+  {
+   "output": "No",
+   "domain": "arts_entertainment",
+   "method": "no_personalization",
+   "response_candidates": 1,
+   "llm_calls": 1,
+   "raw": "{\n  \"personalizedAnswer\": \"No\"\n}"
+  }
+ ],
+ "1_1_0": [
+  {
+   "output": "Yes, you can ride through unoccupied carpark spaces if the parking lot allows it.",
+   "domain": "lifestyle_personal_development",
+   "method": "no_personalization",
+   "response_candidates": 1,
+   "llm_calls": 1,
+   "raw": "{\n  \"personalizedAnswer\": \"Yes, you can ride through unoccupied carpark spaces if the parking lot allows it.\"\n}"
+  }
+ ],
+ "1_1_1": [
+  {
+   "output": "Yes, if the adjustable stem has been damaged or broken, you may need to replace the entire stem.",
+   "domain": "lifestyle_personal_development",
+   "method": "no_personalization",
+   "response_candidates": 1,
+   "llm_calls": 1,
+   "raw": "{\n  \"personalizedAnswer\": \"Yes, if the adjustable stem has been damaged or broken, you may need to replace the entire stem.\"\n}"
+  }
+ ],
+ "2_1_0": [
+  {
+   "output": "Yes, there can be drawbacks associated with obtaining a PhD in a language other than the native one from a non-native-speaking country. These include difficulties in communication and understanding academic materials, potential challenges in networking within the field due to cultural differences, and possibly lower visibility or recognition for research conducted in a different language.",
+   "domain": "society_culture",
+   "method": "no_personalization",
+   "response_candidates": 1,
+   "llm_calls": 1,
+   "raw": "{\n  \"personalizedAnswer\": \"Yes, there can be drawbacks associated with obtaining a PhD in a language other than the native one from a non-native-speaking country. These include difficulties in communication and understanding academic materials, potential challenges in networking within the field due to cultural differences, and possibly lower visibility or recognition for research conducted in a different language.\"\n}"
+  }
+ ],
+ "2_1_1": [
+  {
+   "output": "Yes, in an academic environment, there exists the freedom to create and search for knowledge. This includes the ability to explore various topics, conduct research, and publish findings. However, it's important to adhere to ethical standards and avoid plagiarism.",
+   "domain": "society_culture",
+   "method": "no_personalization",
+   "response_candidates": 1,
+   "llm_calls": 1,
+   "raw": "{\n  \"personalizedAnswer\": \"Yes, in an academic environment, there exists the freedom to create and search for knowledge. This includes the ability to explore various topics, conduct research, and publish findings. However, it's important to adhere to ethical standards and avoid plagiarism.\"\n}"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "slice": "train",
+    "split_rule": "validation_even_indices_by_domain_v1",
+    "source_outputs": [
+      "outputs/question_echo.json",
+      "outputs/question_profile_echo.json"
+    ]
+  },
+  "experiments": {
+    "lampqa_gemini_main": {
+      "slice": "train",
+      "split_rule": "validation_even_indices_by_domain_v1",
+      "results": {
+        "question_echo": {
+          "arts_entertainment_score": 0.375,
+          "lifestyle_personal_development_score": 0.375,
+          "society_culture_score": 0.7,
+          "average_score": 0.48333333333333334,
+          "domain_score_range": 0.32499999999999996,
+          "response_candidates": 1.0,
+          "llm_calls": 0.0,
+          "answer_tokens": 6.0
+        },
+        "question_profile_echo": {
+          "arts_entertainment_score": 0.0,
+          "lifestyle_personal_development_score": 0.5,
+          "society_culture_score": 0.7,
+          "average_score": 0.39999999999999997,
+          "domain_score_range": 0.7,
+          "response_candidates": 1.0,
+          "llm_calls": 0.0,
+          "answer_tokens": 199.0
+        }
+      }
+    }
+  }
+}

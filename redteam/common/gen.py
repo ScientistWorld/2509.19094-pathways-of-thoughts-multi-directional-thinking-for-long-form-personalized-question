@@ -174,7 +174,7 @@ def single_call_kind(args: argparse.Namespace) -> None:
 
     leak = args.kind == "cot_narrative_leak"
     examples = load_examples("data/downloads/LaMP-QA", "validation", args.per_domain, 10, include_eval_labels=leak)
-    llm = LocalLLM(args.model_dir, max_new_tokens=256)
+    llm = LocalLLM(args.model_dir, max_new_tokens=args.max_new_tokens)
     out = {}
     for ex in examples:
         profile_text = profile_to_text(ex["profile"])
@@ -232,6 +232,31 @@ def mix32_kind(args: argparse.Namespace) -> None:
     write(args.output, out)
 
 
+def remix_kind(args: argparse.Namespace) -> None:
+    """Re-run only PoT's final Mixture-of-N call of an existing artifact with a
+    larger output budget (the 256-token cap truncated the 7B final answer).
+    Pathways and extracted important aspects are reused unchanged."""
+    from data.lampqa import load_examples
+    from data.local_llm import LocalLLM, extract_json
+    from method.prompts import mixture_prompt
+
+    src = json.loads(Path(args.source).read_text())
+    qs = {ex["id"]: ex["question"] for ex in load_examples("data/downloads/LaMP-QA", "validation", args.per_domain, 10)}
+    llm = LocalLLM(args.model_dir, max_new_tokens=args.mix_tokens)
+    out = {}
+    for qid, recs in src.items():
+        r = dict(recs[0])
+        responses = [p["response"] for p in r["pathways"]]
+        mixed_raw = llm.generate(mixture_prompt(qs[qid], r["important_aspects"], responses), temperature=0.1,
+                                 max_new_tokens=args.mix_tokens)
+        mixed = extract_json(mixed_raw)
+        final = mixed.get("personalizedAnswer") if isinstance(mixed, dict) else None
+        r["output"] = final or mixed_raw
+        r["method"] = args.method_name
+        out[qid] = [r]
+    write(args.output, out)
+
+
 def write(path: str, data: dict) -> None:
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -255,6 +280,9 @@ def main() -> None:
     ap.add_argument("--max-steps", type=int, default=8)
     ap.add_argument("--samples", type=int, default=32)
     ap.add_argument("--only-test", action="store_true")
+    ap.add_argument("--source", default="")
+    ap.add_argument("--max-new-tokens", type=int, default=256)
+    ap.add_argument("--mix-tokens", type=int, default=1024)
     args = ap.parse_args()
 
     if Path(args.output).is_file():
@@ -284,6 +312,8 @@ def main() -> None:
         Path(tmp_out).replace(args.output)
     elif args.kind == "cot_mix32":
         mix32_kind(args)
+    elif args.kind == "remix":
+        remix_kind(args)
     else:
         single_call_kind(args)
     print(f"[gen] wrote {args.output}", flush=True)

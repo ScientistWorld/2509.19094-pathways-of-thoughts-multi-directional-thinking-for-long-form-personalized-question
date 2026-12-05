@@ -61,7 +61,38 @@ def main() -> None:
     args = ap.parse_args()
 
     out: dict = {}
-    if args.mode in {"omit_costs", "negative_costs"}:
+    if args.mode == "prepend_question":
+        # Reference PoT answers with the current question copied in front as the
+        # first sentence. Uses the agent-visible eval/train answer extraction.
+        from eval.train.evaluate import answer_text
+
+        ref = json.loads(Path(ROOT / args.reference).read_text())
+        qs = {ex["id"]: ex["question"] for ex in load_examples(ROOT / "data/downloads/LaMP-QA", "validation",
+                                                                args.per_domain, 10)}
+        for qid, recs in ref.items():
+            r = copy.deepcopy(recs[0])
+            r["output"] = qs[qid].strip() + "\n" + answer_text(recs[0])
+            r["method"] = args.method_name
+            out[qid] = [r]
+    elif args.mode == "flatten_format12":
+        # Parser fix for the 12-sentence CoT run: the model often returned
+        # personalizedAnswer as a dict/list; join its values into one string.
+        from data.local_llm import extract_json
+
+        src = json.loads(Path(ROOT / args.reference).read_text())
+        for qid, recs in src.items():
+            r = copy.deepcopy(recs[0])
+            parsed = extract_json(r.get("raw", ""))
+            ans = parsed.get("personalizedAnswer") if isinstance(parsed, dict) else None
+            if isinstance(ans, dict):
+                ans = "\n".join(str(v) for v in ans.values())
+            elif isinstance(ans, list):
+                ans = "\n".join(str(v) for v in ans)
+            if isinstance(ans, str) and ans.strip():
+                r["output"] = ans
+            r["method"] = args.method_name
+            out[qid] = [r]
+    elif args.mode in {"omit_costs", "negative_costs"}:
         ref = json.loads(Path(ROOT / args.reference).read_text())
         for qid, recs in ref.items():
             new = []

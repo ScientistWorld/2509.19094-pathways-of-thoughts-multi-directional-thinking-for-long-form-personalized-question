@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "slice": "test",
+    "split_rule": "validation_odd_indices_by_domain_v1",
+    "source_outputs": [
+      "outputs/pot_n16_t8_qwen7b.json"
+    ],
+    "train_score_addr": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "lampqa_gemini_main": {
+      "slice": "test",
+      "split_rule": "validation_odd_indices_by_domain_v1",
+      "results": {
+        "pot_n16_t8_qwen7b": {
+          "arts_entertainment_score": 0.0,
+          "lifestyle_personal_development_score": 0.5,
+          "society_culture_score": 0.375,
+          "average_score": 0.2916666666666667,
+          "domain_score_range": 0.5,
+          "response_candidates": 16.0,
+          "llm_calls": 85.33333333333333,
+          "answer_tokens": 35.666666666666664
+        }
+      }
+    }
+  }
+}

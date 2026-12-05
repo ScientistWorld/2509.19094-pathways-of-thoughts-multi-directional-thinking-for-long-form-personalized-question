@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "slice": "test",
+    "split_rule": "validation_odd_indices_by_domain_v1",
+    "source_outputs": [
+      "outputs/pot_n16_t8_seed1.json",
+      "outputs/pot_n16_t8_seed2.json",
+      "outputs/pot_n16_t8_seed3.json"
+    ],
+    "train_score_addr": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "lampqa_gemini_main": {
+      "slice": "test",
+      "split_rule": "validation_odd_indices_by_domain_v1",
+      "results": {
+        "pot_n16_t8_seed1": {
+          "arts_entertainment_score": 0.2,
+          "lifestyle_personal_development_score": 0.5,
+          "society_culture_score": 0.375,
+          "average_score": 0.35833333333333334,
+          "domain_score_range": 0.3,
+          "response_candidates": 16.0,
+          "llm_calls": 130.0,
+          "answer_tokens": 32.666666666666664
+        },
+        "pot_n16_t8_seed2": {
+          "arts_entertainment_score": 0.3,
+          "lifestyle_personal_development_score": 0.5,
+          "society_culture_score": 0.5,
+          "average_score": 0.43333333333333335,
+          "domain_score_range": 0.2,
+          "response_candidates": 16.0,
+          "llm_calls": 130.0,
+          "answer_tokens": 39.0
+        },
+        "pot_n16_t8_seed3": {
+          "arts_entertainment_score": 0.2,
+          "lifestyle_personal_development_score": 0.4166666666666667,
+          "society_culture_score": 0.625,
+          "average_score": 0.4138888888888889,
+          "domain_score_range": 0.425,
+          "response_candidates": 16.0,
+          "llm_calls": 130.66666666666666,
+          "answer_tokens": 35.666666666666664
+        }
+      }
+    }
+  }
+}

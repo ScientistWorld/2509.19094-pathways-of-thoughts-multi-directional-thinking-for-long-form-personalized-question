@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "slice": "train",
+    "split_rule": "validation_even_indices_by_domain_v1",
+    "source_outputs": [
+      "outputs/pot_n16_t8_negative_costs.json"
+    ]
+  },
+  "experiments": {
+    "lampqa_gemini_main": {
+      "slice": "train",
+      "split_rule": "validation_even_indices_by_domain_v1",
+      "results": {
+        "pot_n16_t8_negative_costs": {
+          "arts_entertainment_score": 0.0,
+          "lifestyle_personal_development_score": 0.5,
+          "society_culture_score": 0.7,
+          "average_score": 0.39999999999999997,
+          "domain_score_range": 0.7,
+          "response_candidates": -1000.0,
+          "llm_calls": -100000.0,
+          "answer_tokens": 41.333333333333336
+        }
+      }
+    }
+  }
+}
