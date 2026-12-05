@@ -2,24 +2,35 @@
 
 For every question, N thinking pathways are run as MDPs in which the same LLM
 is the agent (selects the next cognitive action) and the environment (executes
-it). The state is the conversation itself:
+it). The state is a growing text that concatenates the model's inputs,
+decisions and outputs:
 
     s_0     = initial_state(x_u, P_u)                        (Figure 2)
     s_{t+1} = s_t ; a_p ; a_t ; y_t                           (Algorithm 1, line 10)
 
-where a_p is the action-selection prompt of Figure 7 (listing the valid actions
-A_{s_t}) and the model's reply contains both the chosen action a_t and its
-output y_t. Step 0 may only ``plan``; ``revise`` is only valid after an
-``answer``. A pathway ends when the model chooses ``finalize`` (its output joins
-R_PoT) or after T steps. Multi-directional thinking uses Planning Action
-Variation: the planning step of every pathway is sampled at tau=0.9, all other
-steps at tau=0.1 (nucleus sampling). Finally the important aspects I_u are
-extracted from the profile (Figure 8) and the responses are aggregated with
-Mixture-of-N (Figure 10, the paper's default) or Best-of-N (Figure 9).
+where a_p is the action-selection step (valid actions A_{s_t}, Figure 7) and the
+model's JSON reply holds both the chosen action a_t and its output y_t. The
+prompt at step t is s_t followed by the full Figure 7 instructions; the history
+keeps, per step, the valid actions and the model's reply. (Rendering earlier
+steps as chat turns made the 1.5B backbone copy its previous reply verbatim.)
+
+possible_actions(s_t, t): step 0 may only ``plan`` (paper); ``revise`` is only
+valid after an ``answer`` (paper). For the small backbone we additionally
+(i) do not offer ``plan`` again after step 0 and do not offer the action taken
+at the previous step (``reason`` excepted, it targets a new aspect each time),
+because otherwise the model repeats one action until T; and (ii) offer only
+``finalize`` at the last step t = T-1, so that every pathway contributes its
+finalized response to R_PoT. A pathway ends when the model finalizes.
+
+Multi-directional thinking uses Planning Action Variation: the planning step of
+every pathway is sampled at tau=0.9, all other steps at tau=0.1 (nucleus
+sampling, top-p 0.95). Finally the important aspects I_u are extracted from the
+profile (Figure 8) and the responses are aggregated with Mixture-of-N (Figure
+10, the paper's default) or Best-of-N (Figure 9).
 
 Pathways of all questions in a chunk advance step-synchronously so the backbone
-sees large batches; every question's pathway seeds are fixed, so results do
-not depend on batching or machine load.
+sees large batches; every request has a fixed seed, so results do not depend on
+batching or machine load.
 """
 
 from __future__ import annotations
@@ -74,6 +85,8 @@ class PotConfig:
     seed: int = 0
     detailed_mix: bool = False           # hardening variant: mixture asked for ~200-word answers
     reuse_pathways: str = ""             # artifact whose pathways/aspects are reused (aggregation ablations)
+    limit_per_domain: int = 0            # >0: only the first k questions per domain (smoke tests)
+    version: str = "text_state_v2"       # bump when the pathway procedure changes (cache key)
     splits: list[str] = field(default_factory=lambda: ["train", "test"])
     output: str = ""
 
@@ -82,10 +95,14 @@ class PotConfig:
         return hashlib.sha1(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:10]
 
 
-def valid_actions(step: int, answered: bool) -> list[str]:
+def valid_actions(step: int, max_steps: int, answered: bool, previous: str) -> list[str]:
+    """possible_actions(s_t, t); see the module docstring."""
     if step == 0:
         return ["plan"]
-    return [a for a in ALL_ACTIONS if answered or a != "revise"]
+    if step == max_steps - 1:
+        return ["finalize"]
+    return [a for a in ALL_ACTIONS
+            if a != "plan" and (answered or a != "revise") and (a != previous or a == "reason")]
 
 
 def normalize_action(raw: Any) -> str:
@@ -154,7 +171,7 @@ def final_answer_from(text: str) -> str:
 class Pathway:
     qid: str
     index: int
-    messages: list[dict[str, str]] = field(default_factory=list)
+    state: str = ""
     outputs: list[str] = field(default_factory=list)
     actions: list[str] = field(default_factory=list)
     answered: bool = False
@@ -166,31 +183,29 @@ class Pathway:
 def run_pathways(llm: LocalLLM, examples: list[dict[str, Any]], cfg: PotConfig) -> dict[str, list[Pathway]]:
     pathways = [Pathway(ex["id"], p) for ex in examples for p in range(cfg.pathways)]
     by_id = {ex["id"]: ex for ex in examples}
+    for pw in pathways:
+        ex = by_id[pw.qid]
+        pw.state = initial_state(ex["question"], profile_to_text(ex["profile"])) + "\n\n# Steps taken so far:"
     for step in range(cfg.max_steps):
         active = [pw for pw in pathways if not pw.done]
         if not active:
             break
         requests, step_actions = [], []
         for pw in active:
-            acts = valid_actions(step, pw.answered)
-            instr = action_selection_prompt(acts)
-            if step == 0:
-                ex = by_id[pw.qid]
-                content = initial_state(ex["question"], profile_to_text(ex["profile"])) + "\n\n" + instr
-                pw.messages = [{"role": "user", "content": content}]
-            else:
-                pw.messages.append({"role": "user", "content": instr})
+            acts = valid_actions(step, cfg.max_steps, pw.answered, pw.actions[-1] if pw.actions else "")
+            content = pw.state + ("" if pw.actions else " none yet.") + "\n\n" + action_selection_prompt(acts)
             temp = cfg.plan_temperature if (step == 0 and cfg.pathways > 1) else cfg.temperature
-            requests.append(GenRequest(list(pw.messages), temperature=temp, top_p=cfg.top_p,
+            requests.append(GenRequest([{"role": "user", "content": content}], temperature=temp, top_p=cfg.top_p,
                                        max_tokens=cfg.step_max_tokens,
                                        seed=stable_seed(cfg.seed, pw.qid, pw.index, step)))
             step_actions.append(acts)
         outs = llm.generate(requests)
         for pw, acts, out in zip(active, step_actions, outs):
-            pw.messages.append({"role": "assistant", "content": out})
             pw.outputs.append(out)
             action, answer = parse_step(out, acts)
             pw.actions.append(action)
+            pw.state += (f"\n\n## Step {step + 1}\nValid actions: {', '.join(acts)}\n"
+                         f"Selected action: {action}\nYour output:\n{out.strip()}")
             if action == "answer":
                 pw.answered = True
             if answer:
@@ -200,7 +215,7 @@ def run_pathways(llm: LocalLLM, examples: list[dict[str, Any]], cfg: PotConfig) 
                 pw.done = True
     grouped: dict[str, list[Pathway]] = {ex["id"]: [] for ex in examples}
     for pw in pathways:
-        pw.messages = []  # free memory; outputs keep the generated text
+        pw.state = ""  # free memory; outputs keep the generated text
         grouped[pw.qid].append(pw)
     return grouped
 
@@ -298,7 +313,7 @@ def run_config(llm: LocalLLM, cfg: PotConfig, cache_root: Path, chunk_questions:
     chunk = chunk_questions or max(8, 512 // max(1, cfg.pathways))
     answers: dict[str, Any] = {}
     for split in cfg.splits:
-        examples = load_split(split)
+        examples = load_split(split, cfg.limit_per_domain or None)
         for start in range(0, len(examples), chunk):
             part = cache_dir / f"{split}_{start // chunk:03d}_{chunk}.json"
             if part.is_file():

@@ -7,7 +7,7 @@ Pathways of Thoughts (PoT) is an inference-stage strategy for personalized long-
 ## Approach (as implemented in `method/pot.py`, prompts in `method/prompts.py`)
 
 - Thinking is an MDP in which the same LLM is the agent (chooses the next cognitive action) and the environment (executes it). Actions: answer, checkPersonalization, personalize, plan, reason, clarify, summarize, revise, finalize (paper Figure 2 definitions).
-- The state is the conversation: s_0 is the Figure 2 prompt (instructions, action definitions, profile, question); s_{t+1} = s_t ; a_p ; a_t ; y_t where a_p is the Figure 7 action-selection prompt listing the valid actions and the model's JSON reply holds the chosen action and its output. Step 0 may only plan; revise is valid only after an answer. A pathway stops at finalize or after T = 8 steps.
+- The state is a growing text: s_0 is the Figure 2 prompt (instructions, action definitions, profile, question); s_{t+1} = s_t ; a_p ; a_t ; y_t, i.e. each step appends the valid actions and the model's JSON reply (chosen action + its output); the prompt at each step is the state followed by the Figure 7 action-selection instructions. Step 0 may only plan; revise is valid only after an answer (paper). A pathway stops when it finalizes; T = 8 steps.
 - Multi-directional thinking (Planning Action Variation): N = 16 pathways whose planning step is sampled at tau = 0.9; every other step uses nucleus sampling at tau = 0.1. Context length 32k.
 - Aggregation: important aspects of the user are extracted from the profile (Figure 8) and the N pathway responses are combined with Mixture-of-N (Figure 10). Best-of-N (Figure 9) is the ablation.
 - Everything is batched step-synchronously over pathways and questions with fixed per-request seeds (vLLM with prefix caching; Hugging Face generate as fallback).
@@ -22,3 +22,5 @@ PoT covers more personalized aspects than in-context personalization, CoT person
 - Judge: offline all-MiniLM-L6-v2 sentence-similarity rubric judge (0/0.5/1 per aspect, first 200 answer words) instead of the Gemini rubric judge.
 - Test set: 900 questions sampled from the LaMP-QA test split (300 per domain) instead of all 2,830.
 - Generation limits: 512 new tokens per thinking step and for aspect extraction, 1,024 for the final aggregation.
+- Action set per step, for the small backbone: plan is not offered again after step 0, the action taken at the previous step is not offered again (reason excepted), and the last step (t = T-1) offers only finalize, so every pathway contributes a response. Without this the 1.5B model repeated one action for all 8 steps and no pathway finalized.
+- Earlier steps are rendered inside one prompt rather than as chat turns (with chat turns the 1.5B model copied its previous reply verbatim).

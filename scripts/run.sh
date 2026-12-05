@@ -18,6 +18,26 @@ nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || true
 python -c "import torch, transformers; print('torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available())"
 python -c "import vllm; print('vllm', vllm.__version__)" 2>&1 | tail -1
 
+if [ "${SKIP_SMOKE:-0}" != "1" ]; then
+  echo "[run] $(date '+%F %T') smoke: PoT N=16 on 9 train questions (action statistics)"
+  mkdir -p tmp/smoke
+  python -m method.pot --cache-root tmp/smoke/.cache --configs '[{"name": "smoke_pot", "pathways": 16, "limit_per_domain": 3, "splits": ["train"], "output": "tmp/smoke/smoke_pot.json"}]' > logs/smoke.log 2>&1
+  python - <<'PY'
+import collections, json, statistics
+d = json.load(open("tmp/smoke/smoke_pot.json"))["answers"]
+acts = collections.Counter(a for r in d.values() for p in r["details"]["pathway_actions"] for a in p)
+print("[smoke] actions", acts.most_common())
+print("[smoke] pathways finalized", statistics.mean(f for r in d.values() for f in r["details"]["finalized"]))
+print("[smoke] responses per question", statistics.mean(len(r["details"]["responses"]) for r in d.values()))
+print("[smoke] path length", statistics.mean(len(p) for r in d.values() for p in r["details"]["pathway_actions"]))
+print("[smoke] answer words", statistics.mean(len(r["answer"].split()) for r in d.values()))
+print("[smoke] distinct responses/question", statistics.mean(len(set(r["details"]["responses"])) for r in d.values()))
+r = next(iter(d.values()))
+print("[smoke] example answer:", r["answer"][:500].replace("\n", " "))
+print("[smoke] example pathway response:", r["details"]["responses"][0][:300].replace("\n", " "))
+PY
+fi
+
 echo "[run] $(date '+%F %T') method (PoT N=16 and N=1)"
 bash scripts/method.sh 2>&1 | tee logs/method.log | grep -E "^\[(pot|local_llm)\]|Error|error" || true
 echo "[run] $(date '+%F %T') baselines"
