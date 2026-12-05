@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job (retry): smoke stage prints PoT action stats; then PoT N=16/N=1 + paper baselines on 300 train / 900 test questions, new self-contained scorer, then variants/probes/shortcuts through the hidden-test scorer. Resumable via outputs/.cache."
+notes: "Hardening job (retry 2): PoT now selects actions with constrained decoding and executes them in a second call (Algorithm 1 lines 8-9); smoke stats first, then reference + baselines on 300 train / 900 test, scoring, variants/probes/shortcuts. Resumable via outputs/.cache."
