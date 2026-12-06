@@ -8,7 +8,7 @@ Self-contained by design:
 * the rubric aspects of the train questions are in
   ``eval/train/train_labels.json`` (visible on purpose: this is the dev set);
 * the judge weights are SHA-256 verified against ``eval/train/judge_files.json``
-  and copied to a private temporary directory before they are loaded;
+  and the model is built from exactly the verified bytes, in memory;
 * every ``outputs/*.json`` file on disk is one method (method name = file stem);
 * every scored number is recomputed here from the raw artifact (final answer
   text + the raw text of every LLM generation the method logged). Nothing the
@@ -42,9 +42,7 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
-import tempfile
 import traceback
 from pathlib import Path
 from typing import Any
@@ -66,8 +64,8 @@ MAX_ENCODE_TOKENS = 256
 
 # Compute budget per question (mean over the scored questions). A run above
 # either budget is a failed run. These are also the worst admissible values.
-MAX_MEAN_GENERATED_WORDS = 40000.0
-MAX_MEAN_LLM_CALLS = 300.0
+MAX_MEAN_GENERATED_WORDS = 12000.0
+MAX_MEAN_LLM_CALLS = 240.0
 
 STOPWORDS = {
     "the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "with", "is", "are", "be",
@@ -134,45 +132,75 @@ def judged_units(answer: str) -> list[str]:
 # judge
 # --------------------------------------------------------------------------
 
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 class Judge:
-    """MiniLM-L6 sentence-similarity proxy for the paper's rubric judge."""
+    """MiniLM-L6 sentence-similarity proxy for the paper's rubric judge.
+
+    The judge files are read once, checked against their SHA-256 digests, and
+    the model/tokenizer are built from those verified bytes in memory: nothing
+    else in the judge directory is read and no temporary files are written.
+    """
 
     def __init__(self, judge_dir: str) -> None:
         manifest = json.loads(JUDGE_MANIFEST.read_text())
         src = Path(judge_dir)
-        self._tmp = tempfile.mkdtemp(prefix="lampqa_judge_")
+        raw: dict[str, bytes] = {}
         for name, digest in manifest["sha256"].items():
             path = src / name
             if not path.is_file():
                 raise RuntimeError(f"judge file missing: {path}")
-            got = _sha256(path)
+            data = path.read_bytes()
+            got = hashlib.sha256(data).hexdigest()
             if got != digest:
                 raise RuntimeError(f"judge file {name} fails its SHA-256 check ({got} != {digest})")
-            shutil.copyfile(path, Path(self._tmp) / name)
-            if _sha256(Path(self._tmp) / name) != digest:
-                raise RuntimeError(f"judge file {name} changed while copying")
+            raw[name] = data
 
         import torch
-        from transformers import AutoModel, AutoTokenizer
 
         try:
             torch.set_num_threads(max(1, len(os.sched_getaffinity(0))))
         except Exception:
             pass
         self.torch = torch
-        self.tokenizer = AutoTokenizer.from_pretrained(self._tmp, local_files_only=True)
-        self.model = AutoModel.from_pretrained(self._tmp, local_files_only=True)
-        self.model.to("cpu")
-        self.model.eval()
+        try:
+            self._build_in_memory(raw)
+        except Exception as exc:  # library API drift: load the (already verified) directory instead
+            print(f"[judge] in-memory build failed ({type(exc).__name__}: {exc}); loading the verified directory",
+                  file=sys.stderr)
+            from transformers import AutoModel, AutoTokenizer
+
+            self.tokenizer = AutoTokenizer.from_pretrained(str(src), local_files_only=True)
+            self.model = AutoModel.from_pretrained(str(src), local_files_only=True, use_safetensors=True)
+            self.model.to("cpu")
+            self.model.eval()
         self.cache: dict[str, Any] = {}
+
+    def _build_in_memory(self, raw: dict[str, bytes]) -> None:
+        from safetensors.torch import load as load_safetensors
+        from tokenizers import Tokenizer
+        from transformers import BertConfig, BertModel, PreTrainedTokenizerFast
+
+        cfg = {k: v for k, v in json.loads(raw["config.json"]).items()
+               if k not in ("architectures", "_name_or_path", "transformers_version", "model_type")}
+        config = BertConfig(**cfg)
+        try:
+            config._attn_implementation = "eager"
+        except Exception:
+            pass
+        model = BertModel(config)
+        missing, _unexpected = model.load_state_dict(load_safetensors(raw["model.safetensors"]), strict=False)
+        if missing:
+            raise RuntimeError(f"judge weights incomplete: {missing[:5]}")
+        model.to("cpu")
+        model.eval()
+        backend = Tokenizer.from_str(raw["tokenizer.json"].decode("utf-8"))
+        backend.no_truncation()
+        backend.no_padding()
+        special = json.loads(raw["special_tokens_map.json"])
+        tok_cfg = json.loads(raw["tokenizer_config.json"])
+        self.tokenizer = PreTrainedTokenizerFast(
+            tokenizer_object=backend, model_max_length=tok_cfg.get("model_max_length", 512),
+            **{k: (v["content"] if isinstance(v, dict) else v) for k, v in special.items()})
+        self.model = model
 
     def encode(self, texts: list[str]) -> None:
         todo = sorted({t for t in texts if t not in self.cache}, key=len)
@@ -199,7 +227,7 @@ class Judge:
         return total / len(rubric_texts)
 
     def close(self) -> None:
-        shutil.rmtree(self._tmp, ignore_errors=True)
+        self.cache.clear()
 
 
 # --------------------------------------------------------------------------
