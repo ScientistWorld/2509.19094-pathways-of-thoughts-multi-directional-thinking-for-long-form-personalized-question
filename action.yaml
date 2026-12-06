@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Reference on the 7B backbone: PoT N=16 (test cached) + N=1 + paper baselines on train/test, scoring; hardening variants (Best-of-N, detailed mix, N=4, 1.5B backbone), probes, shortcuts, judge-swap/forged checks; then a second 7B seed."
+notes: "Resume after node loss: remaining hardening checks on the 7B reference (probes, scoring pool of variants/shortcuts, judge-swap/forged checks, second 7B seed). Reference runs and scores already on disk."
