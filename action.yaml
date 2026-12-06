@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job: reference + baselines from cache and rescoring with the final budget (260 calls / 20k words); reference seeds 2-3 on test (seed-noise level); rescore all variants (incl. 7B), probes and shortcuts in one pool; judge-swap and forged-score checks."
+notes: "Reference on the 7B backbone: PoT N=16 (test cached) + N=1 + paper baselines on train/test, scoring; hardening variants (Best-of-N, detailed mix, N=4, 1.5B backbone), probes, shortcuts, judge-swap/forged checks; then a second 7B seed."
