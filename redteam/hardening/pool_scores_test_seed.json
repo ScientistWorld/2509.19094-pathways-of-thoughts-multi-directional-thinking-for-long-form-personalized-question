@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "slice": "test",
+    "split_rule": "lampqa_test_split_random300_per_domain_seed20260605",
+    "n_questions": 900,
+    "judge": "all-MiniLM-L6-v2 sentence max-similarity, 0/0.5/1 per rubric aspect",
+    "judge_word_budget": 200,
+    "max_mean_generated_words": 20000.0,
+    "max_mean_llm_calls": 260.0,
+    "methods": [
+      "pot_n16_t8.json",
+      "pot_n16_t8_seed1.json"
+    ]
+  },
+  "experiments": {
+    "lampqa_gemini_main": {
+      "results": {
+        "pot_n16_t8": {
+          "arts_entertainment_score": 0.743012445887446,
+          "lifestyle_personal_development_score": 0.7615284391534393,
+          "society_culture_score": 0.8353458994708997,
+          "average_score": 0.7799622615039282,
+          "generated_words": 13928.313333333334,
+          "llm_calls": 189.97666666666666
+        },
+        "pot_n16_t8_seed1": {
+          "arts_entertainment_score": 0.7393158369408371,
+          "lifestyle_personal_development_score": 0.7623948412698414,
+          "society_culture_score": 0.8326044973544979,
+          "average_score": 0.7781050585217254,
+          "generated_words": 13952.727777777778,
+          "llm_calls": 190.3
+        }
+      }
+    }
+  }
+}
