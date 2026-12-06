@@ -5,8 +5,11 @@
    "lifestyle_personal_development_score": 0.0,
    "society_culture_score": 0.0,
    "average_score": 0.0,
-   "generated_words": 12000.0,
-   "llm_calls": 240.0
+   "generated_words": 20000.0,
+   "llm_calls": 260.0
   }
- }
+ },
+ "log": [
+  "[eval/test] judge unavailable, every method fails: judge file model.safetensors fails its SHA-256 check (f29c265dfe7f33827742a1560dd685603d084314dadb5a239ee7188ccddd8c0c != 53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db)"
+ ]
 }

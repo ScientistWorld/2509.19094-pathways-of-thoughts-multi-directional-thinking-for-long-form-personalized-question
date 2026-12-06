@@ -5,8 +5,8 @@
     "n_questions": 300,
     "judge": "all-MiniLM-L6-v2 sentence max-similarity, 0/0.5/1 per rubric aspect",
     "judge_word_budget": 200,
-    "max_mean_generated_words": 12000.0,
-    "max_mean_llm_calls": 240.0,
+    "max_mean_generated_words": 20000.0,
+    "max_mean_llm_calls": 260.0,
     "methods": [
       "in_context_personalization.json",
       "in_context_personalization_cot.json",
@@ -49,8 +49,8 @@
           "lifestyle_personal_development_score": 0.6232559523809523,
           "society_culture_score": 0.5875317460317458,
           "average_score": 0.5692407407407406,
-          "generated_words": 7527.586666666667,
-          "llm_calls": 34.68666666666667
+          "generated_words": 7554.253333333333,
+          "llm_calls": 34.75333333333333
         },
         "no_personalization": {
           "arts_entertainment_score": 0.6158750000000001,

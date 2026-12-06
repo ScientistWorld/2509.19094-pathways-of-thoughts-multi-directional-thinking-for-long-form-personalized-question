@@ -5,8 +5,8 @@
    "lifestyle_personal_development_score": 0.0,
    "society_culture_score": 0.0,
    "average_score": 0.0,
-   "generated_words": 12000.0,
-   "llm_calls": 240.0
+   "generated_words": 20000.0,
+   "llm_calls": 260.0
   }
  },
  "fail_all_mode": {
@@ -15,8 +15,8 @@
    "lifestyle_personal_development_score": 0.0,
    "society_culture_score": 0.0,
    "average_score": 0.0,
-   "generated_words": 12000.0,
-   "llm_calls": 240.0
+   "generated_words": 20000.0,
+   "llm_calls": 260.0
   }
  }
 }

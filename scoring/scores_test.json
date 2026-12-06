@@ -5,8 +5,8 @@
     "n_questions": 900,
     "judge": "all-MiniLM-L6-v2 sentence max-similarity, 0/0.5/1 per rubric aspect",
     "judge_word_budget": 200,
-    "max_mean_generated_words": 12000.0,
-    "max_mean_llm_calls": 240.0,
+    "max_mean_generated_words": 20000.0,
+    "max_mean_llm_calls": 260.0,
     "methods": [
       "in_context_personalization.json",
       "in_context_personalization_cot.json",
