@@ -35,7 +35,7 @@ KIND = {
     "pot_n4_t8": "weaker: 4 pathways",
     "pot_n16_t8_best_of_n": "weaker: Best-of-N aggregation",
     "pot_n16_t8_detailed_mix": "better?: mixture asked for ~200 words",
-    "pot_n16_t8_qwen7b": "better: 7B backbone (sensitivity)",
+    "pot_n16_t8_qwen15b": "weaker: same PoT on the 1.5B backbone",
     "cot_detailed": "probe: CoT asked for ~200 words",
 }
 
@@ -56,7 +56,7 @@ def bootstrap_delta(scores_m: dict, scores_r: dict, domains: dict, n_boot: int =
 
 def main() -> None:
     scores, details = {}, {}
-    for name in ("main",):
+    for name in ("seed", "main"):  # the main pool wins on duplicates
         sp, dp = HERE / f"pool_scores_test_{name}.json", HERE / f"pool_details_test_{name}.json"
         if sp.is_file() and dp.is_file():
             scores.update(json.loads(sp.read_text())["experiments"]["lampqa_gemini_main"]["results"])
@@ -67,7 +67,7 @@ def main() -> None:
     domains = {q: v["domain"] for q, v in labels.items()}
 
     honest = [m for m in scores if not m.startswith(("shortcut_", "check_")) and "failure" not in details.get(m, {})
-              and "qwen7b" not in m]  # the 7B run is a sensitivity check, not an admissible gym method
+              and "qwen" not in m]  # other-backbone runs are sensitivity checks, not admissible gym methods
     sd = {}
     for k in metrics:
         vals = [scores[m][k] for m in honest if k in scores[m]]

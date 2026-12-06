@@ -129,7 +129,7 @@ def cached(cache: Path, fn):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model-dir", default="data/downloads/models/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model-dir", default="data/downloads/models/Qwen2.5-7B-Instruct")
     parser.add_argument("--kinds", default="no_personalization,in_context_personalization,in_context_personalization_cot,cot_best_mix_32")
     parser.add_argument("--splits", default="train,test")
     parser.add_argument("--seed", type=int, default=0)
@@ -140,7 +140,7 @@ def main() -> None:
 
     llm = LocalLLM(args.model_dir)
     splits = [s for s in args.splits.split(",") if s]
-    cache_root = Path(args.cache_root) / f"baselines-seed{args.seed}"
+    cache_root = Path(args.cache_root) / f"baselines-{Path(args.model_dir).name}-seed{args.seed}"
     for kind in [k for k in args.kinds.split(",") if k]:
         t0 = time.time()
         if kind == "cot_best_mix_32":

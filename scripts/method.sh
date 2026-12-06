@@ -6,7 +6,7 @@
 # Writes outputs/<name>.json. Resumes from outputs/.cache/ if interrupted.
 set -e
 cd /home/user
-MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-1.5B-Instruct}"
+MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-7B-Instruct}"
 python -m method.pot --model-dir "$MODEL_DIR" --configs '[
   {"name": "pot_n16_t8", "pathways": 16, "max_steps": 8},
   {"name": "pot_n1_t8", "pathways": 1, "max_steps": 8}

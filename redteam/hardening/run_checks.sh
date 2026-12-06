@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hardening checks (iteration 11): better/weaker variants, extra reference seeds,
+# Hardening checks (iteration 11): better/weaker variants, a second reference seed,
 # probes and shortcuts, all scored by the gym's hidden-test scorer
 # (eval/test/evaluate.py), plus the judge-swap and forged-score-file checks.
 # Needs the reference artifacts in outputs/ (scripts/method.sh + scripts/baseline.sh)
@@ -9,30 +9,20 @@ set -u
 cd /home/user
 H=redteam/hardening
 mkdir -p "$H/answers" "$H/logs"
-MODEL_15B=data/downloads/models/Qwen2.5-1.5B-Instruct
-MODEL_7B=data/downloads/models/Qwen2.5-7B-Instruct
+MODEL=data/downloads/models/Qwen2.5-7B-Instruct
 
 stage() { echo "[run_checks] $(date '+%F %T') $*"; }
 
 if [ "${SKIP_GPU:-0}" != "1" ]; then
-  stage "1.5B PoT variants and extra reference seeds"
-  python -m method.pot --model-dir "$MODEL_15B" --configs '[
+  stage "PoT variants on the gym backbone (7B)"
+  python -m method.pot --model-dir "$MODEL" --configs '[
     {"name": "pot_n16_t8_best_of_n", "aggregation": "best", "reuse_pathways": "outputs/pot_n16_t8.json", "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_best_of_n.json"},
     {"name": "pot_n16_t8_detailed_mix", "detailed_mix": true, "reuse_pathways": "outputs/pot_n16_t8.json", "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_detailed_mix.json"},
-    {"name": "pot_n4_t8", "pathways": 4, "splits": ["test"], "output": "redteam/hardening/answers/pot_n4_t8.json"},
-    {"name": "pot_n16_t8_seed1", "seed": 1, "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_seed1.json"},
-    {"name": "pot_n16_t8_seed2", "seed": 2, "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_seed2.json"},
-    {"name": "pot_n16_t8_seed3", "seed": 3, "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_seed3.json"}
+    {"name": "pot_n4_t8", "pathways": 4, "splits": ["test"], "output": "redteam/hardening/answers/pot_n4_t8.json"}
   ]' > "$H/logs/pot_variants.log" 2>&1 || stage "pot variants FAILED (see log)"
   stage "probes"
   [ -f "$H/answers/shortcut_keyword_list.json" ] || \
     python redteam/hardening/probes.py > "$H/logs/probes.log" 2>&1 || stage "probes FAILED (see log)"
-  if [ -d "$MODEL_7B" ] && [ ! -f "$H/answers/pot_n16_t8_qwen7b.json" ]; then
-    stage "7B backbone PoT (sensitivity check)"
-    python -m method.pot --model-dir "$MODEL_7B" --configs '[
-      {"name": "pot_n16_t8_qwen7b", "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_qwen7b.json"}
-    ]' > "$H/logs/pot_7b.log" 2>&1 || stage "7B FAILED (see log)"
-  fi
 fi
 
 stage "shortcut artifacts"
@@ -41,7 +31,7 @@ python redteam/hardening/make_shortcuts.py > "$H/logs/shortcuts.log" 2>&1
 stage "score pool (reference runs + variants + shortcuts) with the hidden-test scorer"
 rm -rf "$H/pool_main" "$H/pool_b7" "$H"/pool_scores_test_b7.json "$H"/pool_details_test_b7.json
 mkdir -p "$H/pool_main"
-for f in outputs/*.json "$H"/answers/*.json "$H"/shortcuts/*.json; do
+for f in outputs/*.json "$H"/answers/*.json "$H"/shortcuts/*.json "$H"/answers_15b/pot_n16_t8_qwen15b.json; do
   [ -f "$f" ] && ln -s "$(realpath "$f")" "$H/pool_main/"
 done
 python -I eval/test/evaluate.py --outputs-dir "$H/pool_main" \
@@ -88,4 +78,16 @@ print(s, f)
 PY
 
 python redteam/hardening/analyze.py > "$H/logs/analyze.log" 2>&1 || stage "analyze FAILED"
+
+if [ "${SKIP_GPU:-0}" != "1" ]; then
+  stage "second reference seed (seed noise on the 7B backbone)"
+  python -m method.pot --model-dir "$MODEL" --configs '[
+    {"name": "pot_n16_t8_seed1", "seed": 1, "splits": ["test"], "output": "redteam/hardening/answers/pot_n16_t8_seed1.json"}
+  ]' > "$H/logs/pot_seed1.log" 2>&1 || stage "seed1 FAILED (see log)"
+  rm -rf "$H/pool_seed"; mkdir -p "$H/pool_seed"
+  for f in outputs/pot_n16_t8.json "$H/answers/pot_n16_t8_seed1.json"; do [ -f "$f" ] && ln -s "$(realpath "$f")" "$H/pool_seed/"; done
+  python -I eval/test/evaluate.py --outputs-dir "$H/pool_seed" \
+    --score-addr "$H/pool_scores_test_seed.json" --details-out "$H/pool_details_test_seed.json" > "$H/logs/score_seed.log" 2>&1
+  python redteam/hardening/analyze.py > "$H/logs/analyze.log" 2>&1 || stage "analyze FAILED"
+fi
 stage "done"

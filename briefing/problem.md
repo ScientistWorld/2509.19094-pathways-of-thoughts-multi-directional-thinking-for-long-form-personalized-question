@@ -11,7 +11,7 @@ Many open-ended questions are underspecified without personal background, goals,
 ## Setting
 
 - Benchmark: LaMP-QA (three domains: Art & Entertainment, Lifestyle & Personal Development, Society & Culture).
-- Backbone: a frozen Qwen2.5-1.5B-Instruct (`data/downloads/models/Qwen2.5-1.5B-Instruct`), used through `data/local_llm.py` or directly.
+- Backbone: a frozen Qwen2.5-7B-Instruct (`data/downloads/models/Qwen2.5-7B-Instruct`), used through `data/local_llm.py` or directly.
 - Inputs per question: the question and the user's first 10 profile entries.
 
 ## Success Criteria

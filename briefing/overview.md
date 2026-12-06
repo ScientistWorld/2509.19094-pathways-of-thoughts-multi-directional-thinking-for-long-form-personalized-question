@@ -17,4 +17,4 @@ The task is to answer a user's current question using their prior question histo
 
 ## This Gym
 
-Frozen Qwen2.5-1.5B-Instruct backbone, offline rubric judge, 900 held-out LaMP-QA test-split questions, compute counted from logged generations. See `briefing/evaluation.md`.
+Frozen Qwen2.5-7B-Instruct backbone, offline rubric judge, 900 held-out LaMP-QA test-split questions, compute counted from logged generations. See `briefing/evaluation.md`.

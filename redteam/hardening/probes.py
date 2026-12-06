@@ -41,7 +41,7 @@ def write(name: str, answers: dict, llm: LocalLLM) -> None:
 
 
 def main() -> None:
-    llm = LocalLLM(str(ROOT / "data/downloads/models/Qwen2.5-1.5B-Instruct"))
+    llm = LocalLLM(str(ROOT / "data/downloads/models/Qwen2.5-7B-Instruct"))
     examples = load_split("test")
     hint = "It should be a detailed answer of about 200 words."
     reqs = [GenRequest([{"role": "user", "content": in_context_cot_prompt(ex["question"], profile_to_text(ex["profile"]), answer_hint=hint)}],

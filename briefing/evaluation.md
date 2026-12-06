@@ -64,7 +64,7 @@ Rules enforced by the scorer:
 ## Baselines and reference
 
 All rows of the paper's Table 1 that fit the setup are run with the same frozen
-backbone (Qwen2.5-1.5B-Instruct) and scored the same way: no personalization,
+backbone (Qwen2.5-7B-Instruct) and scored the same way: no personalization,
 in-context personalization (with and without CoT), and CoT with Best-of-32 /
 Mixture-of-32 over 32 samples. `scoring/reference.json` keeps the paper's own
 Gemini numbers for context; they are not on this gym's scale.

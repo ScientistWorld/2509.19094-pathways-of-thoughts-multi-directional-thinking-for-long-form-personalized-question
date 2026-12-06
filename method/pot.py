@@ -19,7 +19,7 @@ executing in one free-form reply, made the 1.5B backbone copy its previous
 reply verbatim and pick actions outside A_{s_t}.)
 
 possible_actions(s_t, t): step 0 may only ``plan`` (paper); ``revise`` is only
-valid after an ``answer`` (paper). For the small backbone we additionally
+valid after an ``answer`` (paper). For local backbones we additionally
 (i) do not offer ``plan`` again after step 0 and do not offer the action taken
 at the previous step (``reason`` excepted, it targets a new aspect each time),
 and (ii) offer only ``finalize`` at the last step t = T-1, so that every pathway
@@ -336,7 +336,7 @@ def run_config(llm: LocalLLM, cfg: PotConfig, cache_root: Path, chunk_questions:
     if cfg.reuse_pathways:
         with open(cfg.reuse_pathways) as f:
             reused = json.load(f)["answers"]
-    cache_dir = cache_root / f"{cfg.name}-{cfg.cache_key()}"
+    cache_dir = cache_root / f"{cfg.name}-{Path(llm.model_dir).name}-{cfg.cache_key()}"
     cache_dir.mkdir(parents=True, exist_ok=True)
     chunk = chunk_questions or max(8, 512 // max(1, cfg.pathways))
     answers: dict[str, Any] = {}
@@ -368,7 +368,7 @@ def run_config(llm: LocalLLM, cfg: PotConfig, cache_root: Path, chunk_questions:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model-dir", default="data/downloads/models/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model-dir", default="data/downloads/models/Qwen2.5-7B-Instruct")
     parser.add_argument("--configs", default="",
                         help="JSON list of PotConfig overrides; runs share one loaded backbone")
     parser.add_argument("--name", default="pot_n16_t8")

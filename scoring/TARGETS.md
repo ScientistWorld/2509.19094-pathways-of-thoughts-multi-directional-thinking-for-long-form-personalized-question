@@ -2,7 +2,7 @@
 
 ## Primary: lampqa_gemini_main
 
-Personalized long-form QA on LaMP-QA: cover the user-specific aspects each asker expects, from the question and their question history only. Scored on 900 held-out LaMP-QA test-split questions (300 per domain) with an offline rubric judge (0 / 0.5 / 1 per aspect, first 200 answer words), frozen Qwen2.5-1.5B-Instruct backbone.
+Personalized long-form QA on LaMP-QA: cover the user-specific aspects each asker expects, from the question and their question history only. Scored on 900 held-out LaMP-QA test-split questions (300 per domain) with an offline rubric judge (0 / 0.5 / 1 per aspect, first 200 answer words), frozen Qwen2.5-7B-Instruct backbone.
 
 - **Primary metric**: `average_score` (higher is better), macro average over domains.
 - **Domain metrics**: `arts_entertainment_score`, `lifestyle_personal_development_score`, `society_culture_score` (higher is better).

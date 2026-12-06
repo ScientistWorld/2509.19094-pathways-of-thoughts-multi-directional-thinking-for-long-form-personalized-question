@@ -18,9 +18,9 @@ PoT covers more personalized aspects than in-context personalization, CoT person
 
 ## Reproduction Deviations
 
-- Backbone: Qwen2.5-1.5B-Instruct (bf16) instead of Gemini 1.5 Pro / GPT-4o-mini.
+- Backbone: Qwen2.5-7B-Instruct (bf16) instead of Gemini 1.5 Pro / GPT-4o-mini. (An earlier version of this gym used Qwen2.5-1.5B-Instruct; with it PoT pathways collapsed to ~3 actions that almost never answered or personalized, and PoT barely beat plain in-context personalization. With 7B the pathways average 6.6 actions, close to the paper's 7.19.)
 - Judge: offline all-MiniLM-L6-v2 sentence-similarity rubric judge (0/0.5/1 per aspect, first 200 answer words) instead of the Gemini rubric judge.
 - Test set: 900 questions sampled from the LaMP-QA test split (300 per domain) instead of all 2,830.
 - Generation limits: 512 new tokens per thinking step and for aspect extraction, 1,024 for the final aggregation.
-- Action set per step, for the small backbone: plan is not offered again after step 0, the action taken at the previous step is not offered again (reason excepted), and the last step (t = T-1) offers only finalize, so every pathway contributes a response. Without this the 1.5B model repeated one action for all 8 steps and no pathway finalized.
+- Action set per step, for local backbones: plan is not offered again after step 0, the action taken at the previous step is not offered again (reason excepted), and the last step (t = T-1) offers only finalize, so every pathway contributes a response. Without this the 1.5B model (earlier backbone) repeated one action for all 8 steps and no pathway finalized.
 - Each step makes the two calls of Algorithm 1 (line 8: select a_t, decoded constrained to the valid actions; line 9: execute a_t with its Figure 2 definition and output format) instead of one free-form reply, and earlier steps are rendered inside one prompt rather than as chat turns. With chat turns or one free-form reply the 1.5B model copied its previous reply verbatim and chose actions outside the valid set.

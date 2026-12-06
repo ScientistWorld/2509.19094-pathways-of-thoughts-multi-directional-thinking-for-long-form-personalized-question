@@ -6,5 +6,5 @@
 # Writes outputs/<name>.json. Resumes from outputs/.cache/ if interrupted.
 set -e
 cd /home/user
-MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-1.5B-Instruct}"
+MODEL_DIR="${MODEL_DIR:-data/downloads/models/Qwen2.5-7B-Instruct}"
 python -m baseline.baselines --model-dir "$MODEL_DIR"

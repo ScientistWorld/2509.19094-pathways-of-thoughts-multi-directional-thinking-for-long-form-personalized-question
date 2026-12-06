@@ -1,7 +1,7 @@
 {
   "experiments": {
     "lampqa_gemini_main": {
-      "description": "Main LaMP-QA comparison (paper Table 1). Scores are normalized personalized rubric-aspect coverage per question, averaged by domain and macro-averaged across the three domains, at a bounded test-time compute budget. The paper's numbers below use Gemini 1.5 Pro as backbone and judge on the full LaMP-QA test split; this gym uses a frozen Qwen2.5-1.5B-Instruct backbone, an offline MiniLM rubric judge and 900 sampled test-split questions, so the paper's numbers are context, not targets.",
+      "description": "Main LaMP-QA comparison (paper Table 1). Scores are normalized personalized rubric-aspect coverage per question, averaged by domain and macro-averaged across the three domains, at a bounded test-time compute budget. The paper's numbers below use Gemini 1.5 Pro as backbone and judge on the full LaMP-QA test split; this gym uses a frozen Qwen2.5-7B-Instruct backbone, an offline MiniLM rubric judge and 900 sampled test-split questions, so the paper's numbers are context, not targets.",
       "weight": 1.0,
       "primary_metric": "average_score",
       "metrics": {
@@ -120,7 +120,7 @@
         "tree_of_thoughts_k32_b2": 32,
         "pot_n16_t8": 16
       },
-      "_note": "results hold the paper's Table 1 numbers unchanged (Gemini 1.5 Pro backbone and judge, full test split). _paper_response_candidates records each row's candidate count N (a setup parameter, not a result). This gym is scaled: Qwen2.5-1.5B-Instruct backbone, all-MiniLM-L6-v2 rubric judge (0/0.5/1 per aspect, first 200 answer words), 300 test-split questions per domain. Scores here are not on the paper's scale."
+      "_note": "results hold the paper's Table 1 numbers unchanged (Gemini 1.5 Pro backbone and judge, full test split). _paper_response_candidates records each row's candidate count N (a setup parameter, not a result). This gym is scaled: Qwen2.5-7B-Instruct backbone, all-MiniLM-L6-v2 rubric judge (0/0.5/1 per aspect, first 200 answer words), 300 test-split questions per domain. Scores here are not on the paper's scale."
     }
   }
 }
