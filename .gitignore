@@ -232,3 +232,7 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# torch / tempfile fallbacks written to the workspace when the container /tmp is full
+/tmp[0-9a-z_]*/
+torchinductor_*/
