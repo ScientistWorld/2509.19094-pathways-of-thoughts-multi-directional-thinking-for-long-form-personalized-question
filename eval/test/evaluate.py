@@ -61,8 +61,11 @@ MAX_ENCODE_TOKENS = 256
 
 # Compute budget per question (mean over the scored questions). A run above
 # either budget is a failed run. These are also the worst admissible values.
-MAX_MEAN_GENERATED_WORDS = 12000.0
-MAX_MEAN_LLM_CALLS = 240.0
+# Sized to admit the paper's configuration run at full depth (N=16 pathways x
+# T=8 steps x 2 calls + aspects + aggregation = 258 calls; ~14k words with a 7B
+# backbone) and the paper's 32-sample baselines (~7.3k words), not more.
+MAX_MEAN_GENERATED_WORDS = 20000.0
+MAX_MEAN_LLM_CALLS = 260.0
 
 STOPWORDS = {
     "the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "with", "is", "are", "be",

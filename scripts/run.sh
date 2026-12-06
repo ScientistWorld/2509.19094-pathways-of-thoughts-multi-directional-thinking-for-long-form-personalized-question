@@ -26,6 +26,7 @@ bash scripts/baseline.sh 2>&1 | tee logs/baseline.log | grep -E "^\[(baselines|l
 echo "[run] $(date '+%F %T') scoring"
 bash scripts/evaluate_train.sh 2>&1 | tee logs/evaluate_train.log | grep -E "^\[eval" || true
 bash scripts/evaluate_test.sh 2>&1 | tee logs/evaluate_test.log | grep -E "^\[eval" || true
+bash scripts/evaluate.sh > logs/evaluate.log 2>&1 || true
 
 if [ "${SKIP_CHECKS:-0}" != "1" ] && [ -f redteam/hardening/run_checks.sh ]; then
   echo "[run] $(date '+%F %T') hardening checks"

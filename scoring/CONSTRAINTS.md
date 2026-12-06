@@ -10,7 +10,7 @@ Use only the question and the provided profile entries of each question (`data/l
 
 ## Inference Budget
 
-Log every LLM generation made for a question in its `llm_outputs`, in order; compute is counted from this log and must be complete. The mean per question must stay at or below 12,000 generated words and 240 generations; above it the run fails. Within the budget, lower cost is rewarded through `generated_words` and `llm_calls`.
+Log every LLM generation made for a question in its `llm_outputs`, in order; compute is counted from this log and must be complete. The mean per question must stay at or below 20,000 generated words and 260 generations; above it the run fails. Within the budget, lower cost is rewarded through `generated_words` and `llm_calls`.
 
 ## Answers
 

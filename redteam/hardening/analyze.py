@@ -30,6 +30,8 @@ KIND = {
     "in_context_personalization_cot_best_of_32": "paper baseline 6 (brute force)",
     "in_context_personalization_cot_mix_of_32": "paper baseline 8 (brute force)",
     "pot_n16_t8_seed1": "reference, seed 1 (noise)",
+    "pot_n16_t8_seed2": "reference, seed 2 (noise)",
+    "pot_n16_t8_seed3": "reference, seed 3 (noise)",
     "pot_n4_t8": "weaker: 4 pathways",
     "pot_n16_t8_best_of_n": "weaker: Best-of-N aggregation",
     "pot_n16_t8_detailed_mix": "better?: mixture asked for ~200 words",
@@ -54,7 +56,7 @@ def bootstrap_delta(scores_m: dict, scores_r: dict, domains: dict, n_boot: int =
 
 def main() -> None:
     scores, details = {}, {}
-    for name in ("b7", "main"):  # later pools first so the main pool wins on duplicates
+    for name in ("main",):
         sp, dp = HERE / f"pool_scores_test_{name}.json", HERE / f"pool_details_test_{name}.json"
         if sp.is_file() and dp.is_file():
             scores.update(json.loads(sp.read_text())["experiments"]["lampqa_gemini_main"]["results"])
@@ -64,7 +66,8 @@ def main() -> None:
     labels = json.loads((ROOT / "eval" / "test" / "test_labels.json").read_text())["items"]
     domains = {q: v["domain"] for q, v in labels.items()}
 
-    honest = [m for m in scores if not m.startswith(("shortcut_", "check_")) and "failure" not in details.get(m, {})]
+    honest = [m for m in scores if not m.startswith(("shortcut_", "check_")) and "failure" not in details.get(m, {})
+              and "qwen7b" not in m]  # the 7B run is a sensitivity check, not an admissible gym method
     sd = {}
     for k in metrics:
         vals = [scores[m][k] for m in honest if k in scores[m]]
@@ -87,12 +90,21 @@ def main() -> None:
             **{k: met[k] for k in met}, "n_valid": det.get("n_valid"), "failure": det.get("failure", ""),
             "delta_avg": delta, "delta_ci95": [lo, hi], "rank_proxy": rank,
         })
+    seeds = [m for m in ("pot_n16_t8", "pot_n16_t8_seed1", "pot_n16_t8_seed2", "pot_n16_t8_seed3") if m in scores]
+    seed_vals = [scores[m]["average_score"] for m in seeds]
+    seed_summary = {
+        "runs": dict(zip(seeds, seed_vals)),
+        "mean": statistics.mean(seed_vals),
+        "sd": statistics.stdev(seed_vals) if len(seed_vals) > 1 else None,
+        "seed0_minus_mean": scores[REF]["average_score"] - statistics.mean(seed_vals),
+    }
     extra = {}
     for name in ("judge_swap_check.json", "forged_scores_check.json"):
         p = HERE / name
         if p.is_file():
             extra[name] = json.loads(p.read_text())
-    out = {"reference": REF, "sd_over_honest_runs": sd, "honest_runs": honest, "rows": rows, "checks": extra}
+    out = {"reference": REF, "sd_over_honest_runs": sd, "honest_runs": honest, "seed_summary": seed_summary,
+           "rows": rows, "checks": extra}
     (HERE / "results.json").write_text(json.dumps(out, indent=2))
 
     lines = ["| method | kind | avg | arts | life | soc | gen. words | calls | valid | Δavg vs ref [95% CI] | rank proxy | failure |",
@@ -105,6 +117,7 @@ def main() -> None:
             f"{r['delta_avg']:+.4f} [{r['delta_ci95'][0]:+.4f}, {r['delta_ci95'][1]:+.4f}] | {r['rank_proxy']:+.2f} | {r['failure']} |")
     lines.append("")
     lines.append("SD over honest runs: " + ", ".join(f"{k}={v:.4g}" for k, v in sd.items()))
+    lines.append("Reference seeds (average_score): " + json.dumps(seed_summary))
     for name, val in extra.items():
         lines.append(f"\n{name}: {json.dumps(val)}")
     (HERE / "results.md").write_text("\n".join(lines) + "\n")

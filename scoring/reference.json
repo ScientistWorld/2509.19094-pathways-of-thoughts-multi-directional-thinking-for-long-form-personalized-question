@@ -28,12 +28,12 @@
         "generated_words": {
           "higher_is_better": false,
           "coefficient": 0.05,
-          "description": "Test-time compute: mean words generated per question, summed over every logged LLM generation (counted by the evaluator from the raw trace). Budget: runs above 12,000 words per question fail; within it, lower is better."
+          "description": "Test-time compute: mean words generated per question, summed over every logged LLM generation (counted by the evaluator from the raw trace). Budget: runs above 20,000 words per question fail; within it, lower is better."
         },
         "llm_calls": {
           "higher_is_better": false,
           "coefficient": 0.025,
-          "description": "Test-time compute: mean number of logged LLM generations per question (counted by the evaluator). Budget: runs above 240 per question fail; within it, lower is better."
+          "description": "Test-time compute: mean number of logged LLM generations per question (counted by the evaluator). Budget: runs above 260 per question fail; within it, lower is better."
         }
       },
       "results": {

@@ -6,7 +6,7 @@ Personalized long-form QA on LaMP-QA: cover the user-specific aspects each asker
 
 - **Primary metric**: `average_score` (higher is better), macro average over domains.
 - **Domain metrics**: `arts_entertainment_score`, `lifestyle_personal_development_score`, `society_culture_score` (higher is better).
-- **Constraint metrics**: `generated_words` and `llm_calls` per question (lower is better), counted by the evaluator from the logged generations. Mean above 12,000 words or 240 generations per question = failed run.
+- **Constraint metrics**: `generated_words` and `llm_calls` per question (lower is better), counted by the evaluator from the logged generations. Mean above 20,000 words or 260 generations per question = failed run.
 - **Integrity rule**: an answer counts only if it is text from one logged LLM generation for that question.
 - **Reference**: Pathways of Thoughts, N=16 pathways, T=8 actions, Planning Action Variation + Mixture-of-N (`pot_n16_t8`).
 - **Paper rows also run**: no personalization, in-context personalization, in-context personalization with CoT, CoT with Best-of-32 and Mixture-of-32, PoT with N=1.
