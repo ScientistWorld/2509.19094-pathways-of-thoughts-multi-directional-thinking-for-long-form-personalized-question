@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-12-06] - core_claim (iteration 11, hardening)
+- Rebuilt the test as 900 held-out LaMP-QA test-split questions (labels only in `eval/test/`), with a self-contained, hash-verified scorer and compute counted from logged generations. See `HARDENING.md`.
+- Restored the paper's PoT prompts, state update and two-call steps (Algorithm 1). Moved the backbone to Qwen2.5-7B-Instruct, because on 1.5B the pathways collapsed and in-context personalization tied the reference.
+- Hidden test (7B): PoT N=16 0.780 > CoT Mix-of-32 0.765 > PoT N=1 0.757 > ICP 0.751 / CoT 0.750 > no personalization 0.705. Seed noise is 0.002.
+
 ### [2026-06-04 09:49] - core_claim
 - Completed final verification and kept the milestone at `core_claim`.
 - Confirmed the unrun `pot_n1_t8` expansion submit was not used as evidence; the milestone rests on completed `pot_n16_t8` artifacts and scores.

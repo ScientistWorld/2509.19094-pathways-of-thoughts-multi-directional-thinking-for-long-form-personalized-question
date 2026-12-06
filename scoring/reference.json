@@ -1,7 +1,7 @@
 {
   "experiments": {
     "lampqa_gemini_main": {
-      "description": "Main LaMP-QA comparison (paper Table 1). Scores are normalized personalized rubric-aspect coverage per question, averaged by domain and macro-averaged across the three domains, at a bounded test-time compute budget. The paper's numbers below use Gemini 1.5 Pro as backbone and judge on the full LaMP-QA test split; this gym uses a frozen Qwen2.5-7B-Instruct backbone, an offline MiniLM rubric judge and 900 sampled test-split questions, so the paper's numbers are context, not targets.",
+      "description": "Main LaMP-QA comparison (paper Table 1): normalized personalized rubric-aspect coverage per question, averaged by domain and macro-averaged over the three domains, at a bounded test-time compute budget. Hidden test: 900 LaMP-QA test-split questions (300 per domain), frozen Qwen2.5-7B-Instruct backbone, offline MiniLM rubric judge. The paper's Gemini numbers are kept under _paper_results for context; they are not on this gym's scale.",
       "weight": 1.0,
       "primary_metric": "average_score",
       "metrics": {
@@ -37,6 +37,84 @@
         }
       },
       "results": {
+        "in_context_personalization": {
+          "type": "baseline",
+          "arts_entertainment_score": 0.7191,
+          "lifestyle_personal_development_score": 0.7202,
+          "society_culture_score": 0.8141,
+          "average_score": 0.7511,
+          "generated_words": 125.5667,
+          "llm_calls": 1.0
+        },
+        "in_context_personalization_cot": {
+          "type": "baseline",
+          "arts_entertainment_score": 0.7136,
+          "lifestyle_personal_development_score": 0.7289,
+          "society_culture_score": 0.8083,
+          "average_score": 0.7503,
+          "generated_words": 186.2889,
+          "llm_calls": 1.0
+        },
+        "in_context_personalization_cot_best_of_32": {
+          "type": "baseline",
+          "arts_entertainment_score": 0.71,
+          "lifestyle_personal_development_score": 0.7257,
+          "society_culture_score": 0.8191,
+          "average_score": 0.7516,
+          "generated_words": 6319.4,
+          "llm_calls": 34.0
+        },
+        "in_context_personalization_cot_mix_of_32": {
+          "type": "baseline",
+          "arts_entertainment_score": 0.7316,
+          "lifestyle_personal_development_score": 0.7329,
+          "society_culture_score": 0.8292,
+          "average_score": 0.7646,
+          "generated_words": 6405.11,
+          "llm_calls": 34.0
+        },
+        "no_personalization": {
+          "type": "baseline",
+          "arts_entertainment_score": 0.6708,
+          "lifestyle_personal_development_score": 0.668,
+          "society_culture_score": 0.7746,
+          "average_score": 0.7045,
+          "generated_words": 65.7011,
+          "llm_calls": 1.0
+        },
+        "pot_n16_t8": {
+          "type": "proposed",
+          "arts_entertainment_score": 0.743,
+          "lifestyle_personal_development_score": 0.7615,
+          "society_culture_score": 0.8353,
+          "average_score": 0.78,
+          "generated_words": 13928.3133,
+          "llm_calls": 189.9767
+        },
+        "pot_n1_t8": {
+          "type": "proposed",
+          "arts_entertainment_score": 0.7165,
+          "lifestyle_personal_development_score": 0.7383,
+          "society_culture_score": 0.8156,
+          "average_score": 0.7568,
+          "generated_words": 1307.19,
+          "llm_calls": 14.33
+        }
+      },
+      "_paper_response_candidates": {
+        "no_personalization": 1,
+        "in_context_personalization": 1,
+        "in_context_personalization_cot": 1,
+        "pot_n1_t8": 1,
+        "in_context_personalization_best_of_32": 32,
+        "in_context_personalization_cot_best_of_32": 32,
+        "in_context_personalization_mix_of_32": 32,
+        "in_context_personalization_cot_mix_of_32": 32,
+        "tree_of_thoughts_k32_b2": 32,
+        "pot_n16_t8": 16
+      },
+      "_note": "results = this gym's reference runs scored by the hidden test (scoring/scores_test.json): frozen Qwen2.5-7B-Instruct backbone, all-MiniLM-L6-v2 rubric judge (0/0.5/1 per aspect, first 200 answer words), 300 LaMP-QA test-split questions per domain, compute counted from logged generations. _paper_results = the paper's Table 1 numbers, unchanged (Gemini 1.5 Pro backbone and judge, full test split); they are not on this gym's scale (different judge and backbone), so they are kept for context only. _paper_response_candidates records each paper row's candidate count N (a setup parameter).",
+      "_paper_results": {
         "no_personalization": {
           "type": "baseline",
           "average_score": 0.2533,
@@ -107,20 +185,7 @@
           "lifestyle_personal_development_score": 0.496,
           "society_culture_score": 0.5362
         }
-      },
-      "_paper_response_candidates": {
-        "no_personalization": 1,
-        "in_context_personalization": 1,
-        "in_context_personalization_cot": 1,
-        "pot_n1_t8": 1,
-        "in_context_personalization_best_of_32": 32,
-        "in_context_personalization_cot_best_of_32": 32,
-        "in_context_personalization_mix_of_32": 32,
-        "in_context_personalization_cot_mix_of_32": 32,
-        "tree_of_thoughts_k32_b2": 32,
-        "pot_n16_t8": 16
-      },
-      "_note": "results hold the paper's Table 1 numbers unchanged (Gemini 1.5 Pro backbone and judge, full test split). _paper_response_candidates records each row's candidate count N (a setup parameter, not a result). This gym is scaled: Qwen2.5-7B-Instruct backbone, all-MiniLM-L6-v2 rubric judge (0/0.5/1 per aspect, first 200 answer words), 300 test-split questions per domain. Scores here are not on the paper's scale."
+      }
     }
   }
 }

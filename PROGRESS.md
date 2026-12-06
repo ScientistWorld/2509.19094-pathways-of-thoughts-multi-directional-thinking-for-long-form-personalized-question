@@ -76,3 +76,15 @@
 - Evaluator substitution: the paper used Gemini 1.5 Pro as an LLM judge with 0/1/2 aspect scores; this workspace approximates the same aspect-coverage target with a deterministic local MiniLM semantic scorer. The older token-overlap scorer remains available for debugging but is no longer the default.
 - Prompt robustness: the local prompts include guardrails to keep the smaller offline model focused on the current question and valid JSON. These preserve the PoT action/state/aggregation procedure but are not verbatim Gemini prompts.
 - Scale: the first submitted job used `N=2,T=5` and one validation example per domain as a smoke test. The second used the paper's reported `N=1,T=8` PoT condition on three validation examples per domain. The core-claim run uses the paper's main `N=16,T=8` PoT setting on two validation examples per domain.
+
+
+## Iteration 11 (hardening)
+
+The gym was rebuilt; the notes above describe earlier versions. Current state:
+- Test: 900 LaMP-QA test-split questions (300 per domain), labels in `eval/test/test_labels.json`.
+- Train: 300 validation questions.
+- Backbone: Qwen2.5-7B-Instruct.
+- Judge: MiniLM rubric similarity over the first 200 answer words.
+- Budget: 20k generated words / 260 generations per question.
+
+Reference `pot_n16_t8`: 0.780 on test, 0.761 on train. Full before/after analysis is in `HARDENING.md`, raw tables in `redteam/hardening/`.

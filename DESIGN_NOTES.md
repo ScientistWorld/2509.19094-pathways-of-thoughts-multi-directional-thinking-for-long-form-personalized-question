@@ -1,3 +1,5 @@
+> **Superseded (iteration 11 hardening).** This file describes an earlier version of the gym (3-question test, 1.5B backbone, self-reported costs, `domain_score_range`/`answer_tokens` metrics). The current design is in `HARDENING.md`, `briefing/evaluation.md` and `scoring/`.
+
 # Design Notes
 
 Checked the train/test split evaluators, split scripts, and scoring schema for anti-shortcut failures. The split scripts score `eval/train/` and `eval/test/` separately, write `scoring/scores_train.json` and `scoring/scores_test.json`, discover methods from `outputs/*.json`, and do not hardcode a method name. The held-out evaluator intentionally reads train scores only to preserve the same method keys in the test file.

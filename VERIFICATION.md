@@ -1,3 +1,5 @@
+> **Superseded (iteration 11 hardening).** This file describes an earlier version of the gym (3-question test, 1.5B backbone, self-reported costs, `domain_score_range`/`answer_tokens` metrics). The current design is in `HARDENING.md`, `briefing/evaluation.md` and `scoring/`.
+
 # Verification Report
 
 ## Initial Assessment

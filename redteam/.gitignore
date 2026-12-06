@@ -19,3 +19,5 @@ hardening/logs/
 hardening/judge_swap_scores.json
 hardening/forged_scores.json
 hardening/fail_all_scores.json
+hardening/answers_15b/
+hardening/tmp_judge/
