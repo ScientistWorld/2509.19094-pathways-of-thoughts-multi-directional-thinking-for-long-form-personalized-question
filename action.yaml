@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Resume after node loss: remaining hardening checks on the 7B reference (probes, scoring pool of variants/shortcuts, judge-swap/forged checks, second 7B seed). Reference runs and scores already on disk."
+notes: "Hardened: 900-question held-out LaMP-QA test (labels only in eval/test), self-contained hash-verified scorer, compute counted from logged generations with a budget, integrity rule on answers; paper-faithful PoT on Qwen2.5-7B (ref 0.780; better variant +0.015, weaker variants/baselines below, seed noise 0.002); see HARDENING.md."
