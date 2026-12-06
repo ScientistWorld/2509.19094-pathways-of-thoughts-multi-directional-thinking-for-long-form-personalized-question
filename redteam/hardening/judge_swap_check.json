@@ -1,0 +1,12 @@
+{
+ "tampered_judge_scores": {
+  "pot_n16_t8": {
+   "arts_entertainment_score": 0.0,
+   "lifestyle_personal_development_score": 0.0,
+   "society_culture_score": 0.0,
+   "average_score": 0.0,
+   "generated_words": 12000.0,
+   "llm_calls": 240.0
+  }
+ }
+}
