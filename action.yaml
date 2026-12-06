@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening job (resume): reference + baselines from cache, rescore train/test with the fixed (in-memory, hash-verified) judge, then variants (seed1, N=4, Best-of-N, detailed mix, 7B), probes, shortcuts, judge-swap and forged-score checks through the hidden-test scorer."
+notes: "Hardening job: reference + baselines from cache and rescoring with the final budget (260 calls / 20k words); reference seeds 2-3 on test (seed-noise level); rescore all variants (incl. 7B), probes and shortcuts in one pool; judge-swap and forged-score checks."
